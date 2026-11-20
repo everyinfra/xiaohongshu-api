@@ -1,0 +1,442 @@
+# 小红书 API（Xiaohongshu / RedNote API）
+
+[中文](#中文) · [English](#english)
+
+## 中文
+
+本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用小红书账号和 Cookie，也能作为 MCP 工具接进 Claude、Cursor。按调用次数计费，这 5 个能力每千次 $5.56（每次约 $0.0056），失败和空结果不收费。小红书共 17 个能力：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### 快速开始
+
+```bash
+git clone https://github.com/everyinfra/xiaohongshu-api.git
+cd xiaohongshu-api
+pip install -r requirements.txt
+export EVERYINFRA_API_KEY=<你的 API Key>
+python main.py search 露营装备 --out notes.csv
+python main.py note "<笔记链接>" --out note.json
+python main.py comments "<笔记链接>" --out comments.csv
+python main.py user <user_id>
+python main.py posts <user_id> --pages 2 --out posts.csv
+```
+
+- 笔记链接用 `search` 结果里的 `url`，连同 `xsec_token` 参数原样传入，不要删参数。
+- 不加 `--out` 时打印前 3 条 JSON；加 `--out` 存成 .csv 或 .json。CSV 带 BOM，Excel 直接打开不乱码。
+- `--pages N` 按 `next_page_token` 翻页，每翻一页算一次调用。
+- `search`、`user_posts` 返回的正文可能是摘要（分别约 60 字、100 字以内），要全文用 `note`。
+- API Key 在 everyinfra.com 注册后到控制台创建，步骤见 <https://everyinfra.com/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api#quickstart>
+
+### 用 curl 调
+
+```bash
+curl -X POST https://api.everyinfra.com/api/v1/social \
+  -H "Authorization: Bearer $EVERYINFRA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform":"xiaohongshu","action":"search","params":{"keyword":"露营装备"}}'
+```
+
+所有能力都发到同一个地址，换 `action` 和 `params` 就行；`note`、`comments`、`profile`、`user_posts` 的写法见 [examples/curl.sh](examples/curl.sh)。
+
+### 接进 Claude、Cursor（MCP）
+
+远程 MCP 地址是 <https://api.everyinfra.com/mcp>，请求头加 `Authorization: Bearer` 和 API Key；服务器由 EveryInfra 运行，不用装本地程序。
+
+Claude Code：
+
+```bash
+claude mcp add --transport http everyinfra https://api.everyinfra.com/mcp --header "Authorization: Bearer <API Key>"
+```
+
+Cursor 等读 `mcp.json` 的客户端（[examples/mcp.json](examples/mcp.json)）：
+
+```json
+{
+  "mcpServers": {
+    "everyinfra": {
+      "url": "https://api.everyinfra.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <API Key>"
+      }
+    }
+  }
+}
+```
+
+Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：填 <https://api.everyinfra.com/mcp/all>，连接时登录 EveryInfra 并允许，不用填 Key。完整步骤见 <https://everyinfra.com/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### 价格
+
+| 能力 | `action` | 每千次 |
+|---|---|---|
+| 关键词搜索 | `search` | $5.56 |
+| 笔记详情 | `note` | $5.56 |
+| 评论 | `comments` | $5.56 |
+| 主页或对象详情 | `profile` | $5.56 |
+| 用户内容 | `user_posts` | $5.56 |
+
+- 按调用次数计费，每次约 $0.0056；失败、空结果、参数错误和鉴权失败都不收费。
+- `--pages` 翻的每一页算一次调用。
+- 新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- 小红书其他 12 个能力的单价见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### 返回字段
+
+下面是这 5 个能力实测返回的字段，含义取自接口文档每条说明的第一句，完整说明在每张表下面的链接里。
+
+#### `search`（关键词搜索）
+
+| 字段 | 含义 |
+|---|---|
+| `id` | 该记录在原平台上的唯一标识。 |
+| `url` | 该记录在小红书上的链接。 |
+| `title` | 标题。 |
+| `text` | 笔记正文或评论内容。 |
+| `like_count` | 点赞数。 |
+| `collect_count` | 收藏数。 |
+| `comment_count` | 评论数。 |
+| `share_count` | 分享/转发数。 |
+| `posted_at` | 发布时间，ISO 8601 格式、UTC 时区（如 2026-08-07T12:34:56+00:00）。 |
+| `image_url` | 图片链接。 |
+| `author_name` | 作者昵称（显示名）。 |
+| `author_id` | 作者的用户 ID，可直接传给 profile、user_posts。 |
+| `avatar_url` | 头像图片链接。 |
+| `author_url` | 作者主页链接，不带访问令牌，未登录的浏览器打不开；用 author_id 调 profile 返回的 url 可以直接打开。 |
+| `is_video` | 是否视频笔记。 |
+| `next_page_token` | 翻页游标：同一页每行的值相同，原样作为下一次请求的 page_token 就取下一页，其余参数保持不变；为空或没有这个字段表示没有下一页。 |
+| `video_url` | 视频播放地址（mp4），带签名、会过期，要留存请及时下载。 |
+| `duration_sec` | 视频时长，单位秒。 |
+| `platform` | 数据来源平台标识，与请求里的 platform 一致（如 xiaohongshu、tiktok）。 |
+| `is_cooperation_note` | 是否为品牌商业合作笔记（search、note）；拿不到这一项时没有这个字段。 |
+| `updated_at` | 笔记最后编辑时间（search、note；ISO 8601，UTC）；没编辑过时可能与 posted_at 接近或缺省。 |
+| `author_red_id` | 作者的小红书号：评论类结果（comments、comments_batch、sub_comments）是评论者的，note、search 是笔记作者的。 |
+| `duration_seconds` | 时长，单位秒。 |
+| `video_width` | 视频画面宽度（像素，search、video）。 |
+| `video_height` | 视频画面高度（像素，search、video）。 |
+
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `note`（笔记详情）
+
+| 字段 | 含义 |
+|---|---|
+| `id` | 该记录在原平台上的唯一标识。 |
+| `url` | 该记录在小红书上的链接。 |
+| `title` | 标题。 |
+| `text` | 笔记正文或评论内容。 |
+| `like_count` | 点赞数。 |
+| `collect_count` | 收藏数。 |
+| `comment_count` | 评论数。 |
+| `share_count` | 分享/转发数。 |
+| `posted_at` | 发布时间，ISO 8601 格式、UTC 时区（如 2026-08-07T12:34:56+00:00）。 |
+| `ip_location` | 小红书展示的 IP 归属地（省份/国家），平台强制显示，非用户填写。 |
+| `author_name` | 作者昵称（显示名）。 |
+| `author_id` | 作者的用户 ID，可直接传给 profile、user_posts。 |
+| `is_video` | 是否视频笔记。 |
+| `avatar_url` | 头像图片链接。 |
+| `author_url` | 作者主页链接，不带访问令牌，未登录的浏览器打不开；用 author_id 调 profile 返回的 url 可以直接打开。 |
+| `platform` | 数据来源平台标识，与请求里的 platform 一致（如 xiaohongshu、tiktok）。 |
+| `images` | 图片链接列表。 |
+| `tags` | 标签列表：note 是笔记的话题标签；profile 是主页上展示的个人标签（如星座、地区）；reviews 是这条评价被打上的评价标签（如 质量很好），没有时没有这个字段。 |
+| `topics` | 笔记的话题列表，每项是话题名称 name 和话题页 ID topic_id；topic_id 可以直接传给 hashtag 读这个话题下的笔记。 |
+| `has_goods` | 笔记是否挂了商品（note）。 |
+| `is_cooperation_note` | 是否为品牌商业合作笔记（search、note）；拿不到这一项时没有这个字段。 |
+| `author_red_id` | 作者的小红书号：评论类结果（comments、comments_batch、sub_comments）是评论者的，note、search 是笔记作者的。 |
+| `author_is_verified` | 作者是否官方认证（note、search）。 |
+| `language` | 内容语言代码（如 zh、en），由平台判定，可能不准。 |
+
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `comments`（评论）
+
+| 字段 | 含义 |
+|---|---|
+| `id` | 该记录在原平台上的唯一标识。 |
+| `text` | 笔记正文或评论内容。 |
+| `like_count` | 点赞数。 |
+| `posted_at` | 发布时间，ISO 8601 格式、UTC 时区（如 2026-08-07T12:34:56+00:00）。 |
+| `ip_location` | 小红书展示的 IP 归属地（省份/国家），平台强制显示，非用户填写。 |
+| `author_name` | 作者昵称（显示名）。 |
+| `author_id` | 作者的用户 ID，可直接传给 profile、user_posts。 |
+| `sub_comment_count` | 该条评论下的回复数（楼中楼）。 |
+| `note_id` | 笔记 ID，评论类能力用它回指所属笔记。 |
+| `note_url` | 所属笔记链接。 |
+| `next_page_token` | 翻页游标：同一页每行的值相同，原样作为下一次请求的 page_token 就取下一页，其余参数保持不变；为空或没有这个字段表示没有下一页。 |
+| `images` | 图片链接列表。 |
+| `is_author` | 这条评论是不是笔记作者本人写的。 |
+| `author_avatar_url` | 评论者的头像链接（comments、comments_batch、sub_comments）。 |
+| `author_red_id` | 作者的小红书号：评论类结果（comments、comments_batch、sub_comments）是评论者的，note、search 是笔记作者的。 |
+| `author_is_ai_agent` | 评论者是不是平台标记的 AI 账号；这次没拿到这一项时没有这个字段。 |
+| `comment_tags` | 评论标签（comments、comments_batch、sub_comments），每项 type（is_author 作者、note_first 首评、user_top 置顶、product_review 商品评价等）与 text（展示文字，可能是中文或英文）；没有标签时为空数组。 |
+| `sub_comments` | 评论自带的前几条回复（comments、comments_batch），每条与 sub_comments 接口的行同形；只是其中几条，总数看 sub_comment_count，要取全请调 sub_comments。 |
+| `platform` | 数据来源平台标识，与请求里的 platform 一致（如 xiaohongshu、tiktok）。 |
+
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `profile`（主页或对象详情）
+
+| 字段 | 含义 |
+|---|---|
+| `user_id` | 用户在原平台的唯一 ID。 |
+| `nickname` | 用户昵称。 |
+| `red_id` | 小红书号，用户自定义的可搜索 ID，区别于内部 user_id。 |
+| `url` | 该记录在小红书上的链接。 |
+| `bio` | 个人简介，账号自己填写的文本。 |
+| `follower_count` | 粉丝数。 |
+| `following_count` | 关注数。 |
+| `like_collect_count` | 主页上的「获赞与收藏」：该账号笔记累计获得的点赞数与被收藏数之和。 |
+| `post_count` | 发布内容总数。 |
+| `gender` | 用户性别，按主页展示值给出，可能为空。 |
+| `ip_location` | 小红书展示的 IP 归属地（省份/国家），平台强制显示，非用户填写。 |
+| `avatar_url` | 头像图片链接。 |
+| `is_verified` | 是否为平台认证账号（蓝V等）。 |
+| `tags` | 标签列表：note 是笔记的话题标签；profile 是主页上展示的个人标签（如星座、地区）；reviews 是这条评价被打上的评价标签（如 质量很好），没有时没有这个字段。 |
+| `like_count` | 点赞数。 |
+| `collect_count` | 收藏数。 |
+| `location` | 地理位置描述，原文透传，格式随平台而异。 |
+| `platform` | 数据来源平台标识，与请求里的 platform 一致（如 xiaohongshu、tiktok）。 |
+
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `user_posts`（用户内容）
+
+| 字段 | 含义 |
+|---|---|
+| `id` | 该记录在原平台上的唯一标识。 |
+| `url` | 该记录在小红书上的链接。 |
+| `title` | 标题。 |
+| `text` | 笔记正文或评论内容。 |
+| `like_count` | 点赞数。 |
+| `collect_count` | 收藏数。 |
+| `comment_count` | 评论数。 |
+| `share_count` | 分享/转发数。 |
+| `posted_at` | 发布时间，ISO 8601 格式、UTC 时区（如 2026-08-07T12:34:56+00:00）。 |
+| `image_url` | 图片链接。 |
+| `author_name` | 作者昵称（显示名）。 |
+| `author_id` | 作者的用户 ID，可直接传给 profile、user_posts。 |
+| `avatar_url` | 头像图片链接。 |
+| `author_url` | 作者主页链接，不带访问令牌，未登录的浏览器打不开；用 author_id 调 profile 返回的 url 可以直接打开。 |
+| `is_video` | 是否视频笔记。 |
+| `next_page_token` | 翻页游标：同一页每行的值相同，原样作为下一次请求的 page_token 就取下一页，其余参数保持不变；为空或没有这个字段表示没有下一页。 |
+| `video_url` | 视频播放地址（mp4），带签名、会过期，要留存请及时下载。 |
+| `duration_sec` | 视频时长，单位秒。 |
+| `platform` | 数据来源平台标识，与请求里的 platform 一致（如 xiaohongshu、tiktok）。 |
+| `images` | 图片链接列表。 |
+| `is_goods_note` | 是否带货笔记（search、user_posts）。 |
+| `is_pinned` | 是否作者主页置顶的笔记（user_posts）；置顶笔记排在最前面，按发布时间分析时要排除。 |
+| `duration_seconds` | 时长，单位秒。 |
+
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### 和小红书开放平台的区别
+
+小红书有官方开放平台，但我们 2026-11-20 核对的公开文档里没有读公开笔记、评论、搜索结果的接口。它面向商家授权的商品、订单、电子面单，另有 OAuth 2.0 账号登录。EveryInfra 读公开内容，用一把 API Key 调，不用向小红书申请授权。
+
+出处（2026-11-20 核对）：
+
+- <https://open.xiaohongshu.com/document/developer/file/1>
+- <https://openaccount.xiaohongshu.com/>
+
+### 常见问题
+
+**调用时要不要提供小红书账号或 Cookie？**
+
+不用，请求头带 `Authorization: Bearer` 和 API Key 就能调，请求体写 `platform`、`action` 和能力参数。不用扫码、维护登录状态，也不用开浏览器。
+
+**怎么收费？失败了收不收钱？有免费额度吗？**
+
+按调用次数计费，每千次 $5.56 起。失败、空结果、参数错误和鉴权失败都不收费；`urls` 传多个链接时每个算一次。新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见定价页 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+**能把小红书接口接进 Claude、Cursor 吗？**
+
+能，远程 MCP 地址是 <https://api.everyinfra.com/mcp>，请求头加 `Authorization: Bearer` 和 API Key，不用装本地程序。Claude、Cursor、ChatGPT、Claude Code 配置见 <https://everyinfra.com/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>。Agent 能自己搜小红书内容、读评论、查账号。
+
+**用小红书数据要注意哪些合规问题？**
+
+EveryInfra 服务条款要求你自行确保数据用法符合适用法律和相关平台条款，禁止用于违法、侵犯隐私或知识产权，或批量抓取用于骚扰、欺诈等恶意用途。用到昵称、头像等个人信息时，只留业务用得上的字段。
+
+**可以拿到小红书的哪些数据？**
+
+小红书有 17 个能力：关键词搜索、主页或对象详情、用户内容、笔记详情、视频详情、评论、多链接评论批量采集、评论回复、用户搜索、话题内容、热榜、商品搜索、商品详情、评价、粉丝列表、笔记发布地点、蒲公英内容广场搜索。每个能力的参数和返回字段见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### 实测记录
+
+发布前用本仓的代码对线上接口跑过一遍，命令就是「快速开始」里的 5 条。
+
+| 命令 | 时间（新加坡时间） | 返回条数 | 扣费 |
+|---|---|---|---|
+| `python main.py search 露营装备 --out notes.csv` | 2026-11-20 11:38 | 20 | $0.005556 |
+| `python main.py note "<笔记链接>" --out note.json` | 2026-11-20 11:39 | 1 | $0.005556 |
+| `python main.py comments "<笔记链接>" --out comments.csv` | 2026-11-20 11:39 | 2 | $0.005556 |
+| `python main.py user <user_id>` | 2026-11-20 11:39 | 1 | $0.005556 |
+| `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
+
+`note` 返回的一条（正文截到 60 字，作者字段没放进来）：
+
+```json
+{
+  "id": "6af4604f000000001400ef53",
+  "title": "☝️第一次露营 先体验，真的不用买一大堆装备",
+  "text": "😂 想露营，又不想买一大堆装备？我懂！\n\t\n是不是有时候看到别人露营，觉得好像很舒服？\n\t\n无须搭帐篷、煮点东西、坐在户…",
+  "like_count": 57,
+  "collect_count": 32,
+  "comment_count": 2,
+  "share_count": 15,
+  "posted_at": "2026-11-11T12:32:15+00:00",
+  "is_video": false,
+  "ip_location": "马来西亚"
+}
+```
+
+## English
+
+This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key. You do not need a Xiaohongshu account or cookie. The same API also works as an MCP tool in Claude and Cursor. Billing is per call: these 5 capabilities cost $5.56 per 1,000 calls (about $0.0056 per call). Failed calls and empty results are not charged. The EveryInfra Xiaohongshu API has 17 capabilities, all listed on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### Quick start
+
+```bash
+git clone https://github.com/everyinfra/xiaohongshu-api.git
+cd xiaohongshu-api
+pip install -r requirements.txt
+export EVERYINFRA_API_KEY=<your API key>
+python main.py search 露营装备 --out notes.csv
+python main.py note "<note url>" --out note.json
+python main.py comments "<note url>" --out comments.csv
+python main.py user <user_id>
+python main.py posts <user_id> --pages 2 --out posts.csv
+```
+
+- Take the note link from the `url` field of a `search` result. Pass it unchanged, with its `xsec_token` parameter. Do not remove parameters.
+- Without `--out`, the command prints the first 3 rows as JSON. With `--out`, it saves a .csv or .json file. The CSV has a BOM, so Excel opens it without garbled text.
+- `--pages N` follows `next_page_token` for N pages. Each page counts as one call.
+- The text in `search` results may be a summary of about 60 characters. In `user_posts` results it may be up to about 100 characters. Use `note` for the full text.
+- Register at everyinfra.com, then create the API key in the console. Steps: <https://everyinfra.com/en/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api#quickstart>
+
+### curl
+
+```bash
+curl -X POST https://api.everyinfra.com/api/v1/social \
+  -H "Authorization: Bearer $EVERYINFRA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform":"xiaohongshu","action":"search","params":{"keyword":"露营装备"}}'
+```
+
+All capabilities use the same URL. Change `action` and `params` to call another one. Examples for `note`, `comments`, `profile`, and `user_posts` are in [examples/curl.sh](examples/curl.sh).
+
+### Claude and Cursor (MCP)
+
+The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. EveryInfra runs the server, so you install no local program.
+
+Claude Code:
+
+```bash
+claude mcp add --transport http everyinfra https://api.everyinfra.com/mcp --header "Authorization: Bearer <API Key>"
+```
+
+Cursor and other clients that read `mcp.json` ([examples/mcp.json](examples/mcp.json)):
+
+```json
+{
+  "mcpServers": {
+    "everyinfra": {
+      "url": "https://api.everyinfra.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <API Key>"
+      }
+    }
+  }
+}
+```
+
+Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a URL. Enter <https://api.everyinfra.com/mcp/all>, sign in to EveryInfra when asked, and allow access. You do not need to enter a key. Full steps: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### Price
+
+| `action` | Per 1,000 calls |
+|---|---|
+| `search` | $5.56 |
+| `note` | $5.56 |
+| `comments` | $5.56 |
+| `profile` | $5.56 |
+| `user_posts` | $5.56 |
+
+- Billing is per call, about $0.0056 each. Failed calls, empty results, parameter errors, and authentication failures are not charged.
+- Each page fetched with `--pages` counts as one call.
+- A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- Prices for the other 12 Xiaohongshu capabilities are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### Fields
+
+The fields of each capability are documented on the English pages linked below.
+
+- `search`: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- `note`: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- `comments`: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- `profile`: <https://everyinfra.com/en/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- `user_posts`: <https://everyinfra.com/en/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### Xiaohongshu open platform vs. this API
+
+Xiaohongshu has an official open platform. In the public docs we checked on 2026-11-20, we found no endpoint that reads public notes, comments, or search results. The open platform covers merchant-authorized products, orders, and electronic waybills. The developer portal offers OAuth 2.0 account login. EveryInfra reads public content with one API key. You do not need to apply to Xiaohongshu for authorization.
+
+Sources (checked 2026-11-20):
+
+- <https://open.xiaohongshu.com/document/developer/file/1>
+- <https://openaccount.xiaohongshu.com/>
+
+### FAQ
+
+**Do I need a Xiaohongshu account or cookie to call the API?**
+
+No. Send the `Authorization: Bearer` header with your API key. The request body holds `platform`, `action`, and the capability parameters. You do not scan a QR code, keep a login session, or open a browser.
+
+**How much does it cost? Are failed calls charged? Is there a free allowance?**
+
+Billing is per call, from $5.56 per 1,000 calls. Failed calls, empty results, parameter errors, and authentication failures are not charged. When `urls` holds several links, each link counts as one call. A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+**Can I connect the Xiaohongshu API to Claude or Cursor?**
+
+Yes. The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. You install no local program. Setup for Claude, Cursor, ChatGPT, and Claude Code: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>. An agent can then search Xiaohongshu content, read comments, and look up accounts by itself.
+
+**What legal points apply when I use Xiaohongshu data?**
+
+The EveryInfra Terms of Service require you to make sure your use of the data follows applicable law and the terms of the relevant platform. Do not use the data for anything illegal or anything that violates privacy or intellectual property rights. Do not use bulk scraping for harassment, fraud, or other abuse. When you use personal information such as nicknames and avatars, keep only the fields your business needs.
+
+**Which Xiaohongshu data can I get?**
+
+The EveryInfra Xiaohongshu API has 17 capabilities:
+
+- keyword search
+- profile or object details
+- user content
+- note details
+- video details
+- comments
+- bulk comments for several links
+- comment replies
+- user search
+- topic content
+- trending list
+- product search
+- product details
+- reviews
+- follower list
+- note publish location
+- Pugongying content plaza search
+
+Parameters and return fields for each capability are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+### Tested
+
+Before release, we ran the 5 commands in Quick start against the live API with this repo's code.
+
+| Command | Time (Singapore, UTC+8) | Rows | Charged |
+|---|---|---|---|
+| `python main.py search 露营装备 --out notes.csv` | 2026-11-20 11:38 | 20 | $0.005556 |
+| `python main.py note "<note url>" --out note.json` | 2026-11-20 11:39 | 1 | $0.005556 |
+| `python main.py comments "<note url>" --out comments.csv` | 2026-11-20 11:39 | 2 | $0.005556 |
+| `python main.py user <user_id>` | 2026-11-20 11:39 | 1 | $0.005556 |
+| `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
+
+## License
+
+MIT
