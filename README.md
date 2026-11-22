@@ -81,13 +81,150 @@ Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a U
 
 ### Fields
 
-The fields of each capability are documented on the English pages linked below.
+These are the fields that the 5 capabilities returned in our test. Each meaning is the first sentence of the field's entry in the API documentation. The link under each table has the full text.
 
-- `search`: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
-- `note`: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
-- `comments`: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
-- `profile`: <https://everyinfra.com/en/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
-- `user_posts`: <https://everyinfra.com/en/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+#### `search` (keyword search)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `url` | The record's link on Xiaohongshu. |
+| `title` | Title. null when the platform has no titles (for example text-only posts). |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `comment_count` | Comments. null means not disclosed, not 0. |
+| `share_count` | Shares. null means not disclosed, not 0. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `image_url` | Image link. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `avatar_url` | Avatar image link. |
+| `author_url` | The author's profile link. |
+| `is_video` | Whether the note is a video note. |
+| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
+| `video_url` | Video playback link (MP4), signed and expiring; download promptly if you need to keep it. null for image notes or when not returned. |
+| `duration_sec` | Video length in seconds. null for image notes or when it was not returned this time. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+| `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
+| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
+| `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
+
+Other fields that the test returned: `updated_at`, `video_width`, and `video_height`.
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `note` (note details)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `url` | The record's link on Xiaohongshu. |
+| `title` | Title. null when the platform has no titles (for example text-only posts). |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `comment_count` | Comments. null means not disclosed, not 0. |
+| `share_count` | Shares. null means not disclosed, not 0. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `is_video` | Whether the note is a video note. |
+| `avatar_url` | Avatar image link. |
+| `author_url` | The author's profile link. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+| `images` | Image links. |
+| `tags` | Tag list: on note, the note's topic tags; on profile, the personal tags shown on the profile page (such as star sign or region); on reviews, the review tags the store attaches, such as good quality, absent when there are none. |
+| `topics` | The note's topics, each with a name and a topic_id (the topic page ID). |
+| `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
+| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
+| `language` | Content language code (for example zh, en) as judged by the platform; it can be wrong. |
+
+Other fields that the test returned: `has_goods` and `author_is_verified`.
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `comments` (comments)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `sub_comment_count` | Number of replies under this comment. |
+| `note_id` | Note ID. |
+| `note_url` | Link to the note the comment belongs to. |
+| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
+| `images` | Image links. |
+| `is_author` | Whether the note's author wrote this comment. null means this item was not returned this time, not false. |
+| `author_avatar_url` | The commenter's avatar link (comments, comments_batch, sub_comments). |
+| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
+| `author_is_ai_agent` | Whether the commenter is an account the platform marks as AI; absent when this item was not returned. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+
+Other fields that the test returned: `comment_tags` and `sub_comments`.
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `profile` (profile or object details)
+
+| Field | Meaning |
+|---|---|
+| `user_id` | User's unique ID on the platform. |
+| `nickname` | Display name of the account. |
+| `red_id` | Xiaohongshu ID: the searchable ID the account holder chooses, different from the internal user_id. |
+| `url` | The record's link on Xiaohongshu. |
+| `bio` | Profile bio written by the account; may contain line breaks and emoji. |
+| `follower_count` | Follower count. |
+| `following_count` | Accounts followed. null means not disclosed, not 0. |
+| `like_collect_count` | The profile's likes-and-saves total: likes received plus saves across the account's notes. like_count and collect_count give the two parts. |
+| `post_count` | Total posts. null means not disclosed, not 0. |
+| `gender` | Gender as shown on the profile; may be empty. |
+| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
+| `avatar_url` | Avatar image link. |
+| `is_verified` | Whether the platform verified the account. null means it cannot be determined. |
+| `tags` | Tag list: on note, the note's topic tags; on profile, the personal tags shown on the profile page (such as star sign or region); on reviews, the review tags the store attaches, such as good quality, absent when there are none. |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `location` | Location description passed through as is; the format varies by platform. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+
+#### `user_posts` (user content)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `url` | The record's link on Xiaohongshu. |
+| `title` | Title. null when the platform has no titles (for example text-only posts). |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `comment_count` | Comments. null means not disclosed, not 0. |
+| `share_count` | Shares. null means not disclosed, not 0. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `image_url` | Image link. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `avatar_url` | Avatar image link. |
+| `author_url` | The author's profile link. |
+| `is_video` | Whether the note is a video note. |
+| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
+| `video_url` | Video playback link (MP4), signed and expiring; download promptly if you need to keep it. null for image notes or when not returned. |
+| `duration_sec` | Video length in seconds. null for image notes or when it was not returned this time. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+| `images` | Image links. |
+| `is_goods_note` | Whether the note is a shoppable note that carries product links (search, user_posts). |
+| `is_pinned` | Whether the note is pinned to the top of the author's profile (user_posts). |
+| `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
 
 ### Xiaohongshu open platform vs. this API
 
