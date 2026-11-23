@@ -107,10 +107,11 @@ These are the fields that the 5 capabilities returned in our test. Each meaning 
 | `duration_sec` | Video length in seconds. null for image notes or when it was not returned this time. |
 | `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
 | `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
+| `updated_at` | Time the note was last edited (search, note; ISO 8601, UTC). |
 | `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
 | `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
-
-Other fields that the test returned: `updated_at`, `video_width`, and `video_height`.
+| `video_width` | Video frame width in pixels (search, video). |
+| `video_height` | Video frame height in pixels (search, video). |
 
 All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
 
@@ -137,11 +138,11 @@ All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm
 | `images` | Image links. |
 | `tags` | Tag list: on note, the note's topic tags; on profile, the personal tags shown on the profile page (such as star sign or region); on reviews, the review tags the store attaches, such as good quality, absent when there are none. |
 | `topics` | The note's topics, each with a name and a topic_id (the topic page ID). |
+| `has_goods` | Whether the note has a product attached (note). |
 | `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
 | `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
+| `author_is_verified` | Whether the author is officially verified (note, search). |
 | `language` | Content language code (for example zh, en) as judged by the platform; it can be wrong. |
-
-Other fields that the test returned: `has_goods` and `author_is_verified`.
 
 All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
 
@@ -165,9 +166,9 @@ All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_s
 | `author_avatar_url` | The commenter's avatar link (comments, comments_batch, sub_comments). |
 | `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
 | `author_is_ai_agent` | Whether the commenter is an account the platform marks as AI; absent when this item was not returned. |
+| `comment_tags` | Comment tags (comments, comments_batch, sub_comments). |
+| `sub_comments` | The first few replies that come with the comment (comments, comments_batch). |
 | `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
-
-Other fields that the test returned: `comment_tags` and `sub_comments`.
 
 All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
 
