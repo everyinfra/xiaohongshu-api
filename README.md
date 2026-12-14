@@ -4,7 +4,7 @@
 
 ## English
 
-This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key. You do not need a Xiaohongshu account or cookie. The same API also works as an MCP tool in Claude and Cursor. Billing is per call: these 5 capabilities cost $5.56 per 1,000 calls (about $0.0056 per call). Failed calls and empty results are not charged. The EveryInfra Xiaohongshu API has 17 capabilities, all listed on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key. You do not need a Xiaohongshu account or cookie. The same API also works as an MCP tool in Claude and Cursor. Billing is per call: these 5 capabilities cost $5.56 per 1,000 calls (about $0.0056 per call). Failed calls and empty results are not charged. The EveryInfra Xiaohongshu API has 17 capabilities, all listed on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_intro>
 
 ### Quick start
 
@@ -24,7 +24,7 @@ python main.py posts <user_id> --pages 2 --out posts.csv
 - Without `--out`, the command prints the first 3 rows as JSON. With `--out`, it saves a .csv or .json file. The CSV has a BOM, so Excel opens it without garbled text.
 - `--pages N` follows `next_page_token` for N pages. Each page counts as one call.
 - The text in `search` results may be a summary of about 60 characters. In `user_posts` results it may be up to about 100 characters. Use `note` for the full text.
-- Register at everyinfra.com, then create the API key in the console. Steps: <https://everyinfra.com/en/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api#quickstart>
+- Register at everyinfra.com, then create the API key in the console. Steps: <https://everyinfra.com/en/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_quickstart#quickstart>
 
 ### curl
 
@@ -62,7 +62,7 @@ Cursor and other clients that read `mcp.json` ([examples/mcp.json](examples/mcp.
 }
 ```
 
-Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a URL. Enter <https://api.everyinfra.com/mcp/all>, sign in to EveryInfra when asked, and allow access. You do not need to enter a key. Full steps: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a URL. Enter <https://api.everyinfra.com/mcp/all>, sign in to EveryInfra when asked, and allow access. You do not need to enter a key. Full steps: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_mcp>
 
 ### Price
 
@@ -76,8 +76,8 @@ Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a U
 
 - Billing is per call, about $0.0056 each. Failed calls, empty results, parameter errors, and authentication failures are not charged.
 - Each page fetched with `--pages` counts as one call.
-- A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
-- Prices for the other 12 Xiaohongshu capabilities are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_pricing>
+- Prices for the other 12 Xiaohongshu capabilities are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_pricing>
 
 ### Fields
 
@@ -113,7 +113,7 @@ These are the fields that the 5 capabilities returned in our test. Each meaning 
 | `video_width` | Video frame width in pixels (search, video). |
 | `video_height` | Video frame height in pixels (search, video). |
 
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_search>
 
 #### `note` (note details)
 
@@ -144,7 +144,7 @@ All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm
 | `author_is_verified` | Whether the author is officially verified (note, search). |
 | `language` | Content language code (for example zh, en) as judged by the platform; it can be wrong. |
 
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_note>
 
 #### `comments` (comments)
 
@@ -170,7 +170,7 @@ All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_s
 | `sub_comments` | The first few replies that come with the comment (comments, comments_batch). |
 | `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
 
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_comments>
 
 #### `profile` (profile or object details)
 
@@ -195,7 +195,7 @@ All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/comments?u
 | `location` | Location description passed through as is; the format varies by platform. |
 | `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
 
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_profile>
 
 #### `user_posts` (user content)
 
@@ -225,7 +225,7 @@ All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/profile?ut
 | `is_pinned` | Whether the note is pinned to the top of the author's profile (user_posts). |
 | `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
 
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_user_posts>
 
 ### Xiaohongshu open platform vs. this API
 
@@ -244,11 +244,11 @@ No. Send the `Authorization: Bearer` header with your API key. The request body 
 
 **How much does it cost? Are failed calls charged? Is there a free allowance?**
 
-Billing is per call, from $5.56 per 1,000 calls. Failed calls, empty results, parameter errors, and authentication failures are not charged. When `urls` holds several links, each link counts as one call. A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+Billing is per call, from $5.56 per 1,000 calls. Failed calls, empty results, parameter errors, and authentication failures are not charged. When `urls` holds several links, each link counts as one call. A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
 
 **Can I connect the Xiaohongshu API to Claude or Cursor?**
 
-Yes. The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. You install no local program. Setup for Claude, Cursor, ChatGPT, and Claude Code: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>. An agent can then search Xiaohongshu content, read comments, and look up accounts by itself.
+Yes. The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. You install no local program. Setup for Claude, Cursor, ChatGPT, and Claude Code: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>. An agent can then search Xiaohongshu content, read comments, and look up accounts by itself.
 
 **What legal points apply when I use Xiaohongshu data?**
 
@@ -276,7 +276,7 @@ The EveryInfra Xiaohongshu API has 17 capabilities:
 - note publish location
 - Pugongying content plaza search
 
-Parameters and return fields for each capability are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+Parameters and return fields for each capability are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
 
 ### Tested
 
@@ -292,7 +292,7 @@ Before release, we ran the 5 commands in Quick start against the live API with t
 
 ## 中文
 
-本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用小红书账号和 Cookie，也能作为 MCP 工具接进 Claude、Cursor。按调用次数计费，这 5 个能力每千次 $5.56（每次约 $0.0056），失败和空结果不收费。小红书共 17 个能力：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用小红书账号和 Cookie，也能作为 MCP 工具接进 Claude、Cursor。按调用次数计费，这 5 个能力每千次 $5.56（每次约 $0.0056），失败和空结果不收费。小红书共 17 个能力：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
 
 ### 快速开始
 
@@ -312,7 +312,7 @@ python main.py posts <user_id> --pages 2 --out posts.csv
 - 不加 `--out` 时打印前 3 条 JSON；加 `--out` 存成 .csv 或 .json。CSV 带 BOM，Excel 直接打开不乱码。
 - `--pages N` 按 `next_page_token` 翻页，每翻一页算一次调用。
 - `search`、`user_posts` 返回的正文可能是摘要（分别约 60 字、100 字以内），要全文用 `note`。
-- API Key 在 everyinfra.com 注册后到控制台创建，步骤见 <https://everyinfra.com/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api#quickstart>
+- API Key 在 everyinfra.com 注册后到控制台创建，步骤见 <https://everyinfra.com/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_quickstart#quickstart>
 
 ### 用 curl 调
 
@@ -350,7 +350,7 @@ Cursor 等读 `mcp.json` 的客户端（[examples/mcp.json](examples/mcp.json)�
 }
 ```
 
-Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：填 <https://api.everyinfra.com/mcp/all>，连接时登录 EveryInfra 并允许，不用填 Key。完整步骤见 <https://everyinfra.com/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：填 <https://api.everyinfra.com/mcp/all>，连接时登录 EveryInfra 并允许，不用填 Key。完整步骤见 <https://everyinfra.com/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_mcp>
 
 ### 价格
 
@@ -364,8 +364,8 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 
 - 按调用次数计费，每次约 $0.0056；失败、空结果、参数错误和鉴权失败都不收费。
 - `--pages` 翻的每一页算一次调用。
-- 新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
-- 小红书其他 12 个能力的单价见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+- 新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_pricing>
+- 小红书其他 12 个能力的单价见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_pricing>
 
 ### 返回字段
 
@@ -401,7 +401,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 | `video_width` | 视频画面宽度（像素，search、video）。 |
 | `video_height` | 视频画面高度（像素，search、video）。 |
 
-完整参数和字段：<https://everyinfra.com/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_fields_search>
 
 #### `note`（笔记详情）
 
@@ -432,7 +432,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 | `author_is_verified` | 作者是否官方认证（note、search）。 |
 | `language` | 内容语言代码（如 zh、en），由平台判定，可能不准。 |
 
-完整参数和字段：<https://everyinfra.com/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_fields_note>
 
 #### `comments`（评论）
 
@@ -458,7 +458,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 | `sub_comments` | 评论自带的前几条回复（comments、comments_batch），每条与 sub_comments 接口的行同形；只是其中几条，总数看 sub_comment_count，要取全请调 sub_comments。 |
 | `platform` | 数据来源平台标识，与请求里的 platform 一致（如 xiaohongshu、tiktok）。 |
 
-完整参数和字段：<https://everyinfra.com/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_fields_comments>
 
 #### `profile`（主页或对象详情）
 
@@ -483,7 +483,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 | `location` | 地理位置描述，原文透传，格式随平台而异。 |
 | `platform` | 数据来源平台标识，与请求里的 platform 一致（如 xiaohongshu、tiktok）。 |
 
-完整参数和字段：<https://everyinfra.com/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_fields_profile>
 
 #### `user_posts`（用户内容）
 
@@ -513,7 +513,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 | `is_pinned` | 是否作者主页置顶的笔记（user_posts）；置顶笔记排在最前面，按发布时间分析时要排除。 |
 | `duration_seconds` | 时长，单位秒。 |
 
-完整参数和字段：<https://everyinfra.com/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+完整参数和字段：<https://everyinfra.com/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_fields_user_posts>
 
 ### 和小红书开放平台的区别
 
@@ -532,11 +532,11 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 
 **怎么收费？失败了收不收钱？有免费额度吗？**
 
-按调用次数计费，每千次 $5.56 起。失败、空结果、参数错误和鉴权失败都不收费；`urls` 传多个链接时每个算一次。新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见定价页 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+按调用次数计费，每千次 $5.56 起。失败、空结果、参数错误和鉴权失败都不收费；`urls` 传多个链接时每个算一次。新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见定价页 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>
 
 **能把小红书接口接进 Claude、Cursor 吗？**
 
-能，远程 MCP 地址是 <https://api.everyinfra.com/mcp>，请求头加 `Authorization: Bearer` 和 API Key，不用装本地程序。Claude、Cursor、ChatGPT、Claude Code 配置见 <https://everyinfra.com/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>。Agent 能自己搜小红书内容、读评论、查账号。
+能，远程 MCP 地址是 <https://api.everyinfra.com/mcp>，请求头加 `Authorization: Bearer` 和 API Key，不用装本地程序。Claude、Cursor、ChatGPT、Claude Code 配置见 <https://everyinfra.com/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>。Agent 能自己搜小红书内容、读评论、查账号。
 
 **用小红书数据要注意哪些合规问题？**
 
@@ -544,7 +544,7 @@ EveryInfra 服务条款要求你自行确保数据用法符合适用法律和相
 
 **可以拿到小红书的哪些数据？**
 
-小红书有 17 个能力：关键词搜索、主页或对象详情、用户内容、笔记详情、视频详情、评论、多链接评论批量采集、评论回复、用户搜索、话题内容、热榜、商品搜索、商品详情、评价、粉丝列表、笔记发布地点、蒲公英内容广场搜索。每个能力的参数和返回字段见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api>
+小红书有 17 个能力：关键词搜索、主页或对象详情、用户内容、笔记详情、视频详情、评论、多链接评论批量采集、评论回复、用户搜索、话题内容、热榜、商品搜索、商品详情、评价、粉丝列表、笔记发布地点、蒲公英内容广场搜索。每个能力的参数和返回字段见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>
 
 ### 实测记录
 
