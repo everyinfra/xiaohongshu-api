@@ -1,298 +1,12 @@
-# Xiaohongshu (RedNote) API（小红书 API）
+# 小红书 API（Xiaohongshu / RedNote API）
 
-[English](#english) · [中文](#中文)
-
-## English
-
-This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key. You do not need a Xiaohongshu account or cookie. The same API also works as an MCP tool in Claude and Cursor. Billing is per call: these 5 capabilities cost $5.56 per 1,000 calls (about $0.0056 per call). Failed calls and empty results are not charged. The EveryInfra Xiaohongshu API has 17 capabilities, all listed on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_intro>
-
-### Quick start
-
-```bash
-git clone https://github.com/everyinfra/xiaohongshu-api.git
-cd xiaohongshu-api
-pip install -r requirements.txt
-export EVERYINFRA_API_KEY=<your API key>
-python main.py search 露营装备 --out notes.csv
-python main.py note "<note url>" --out note.json
-python main.py comments "<note url>" --out comments.csv
-python main.py user <user_id>
-python main.py posts <user_id> --pages 2 --out posts.csv
-```
-
-- Take the note link from the `url` field of a `search` result. Pass it unchanged, with its `xsec_token` parameter. Do not remove parameters.
-- Without `--out`, the command prints the first 3 rows as JSON. With `--out`, it saves a .csv or .json file. The CSV has a BOM, so Excel opens it without garbled text.
-- `--pages N` follows `next_page_token` for N pages. Each page counts as one call.
-- The text in `search` results may be a summary of about 60 characters. In `user_posts` results it may be up to about 100 characters. Use `note` for the full text.
-- Register at everyinfra.com, then create the API key in the console. Steps: <https://everyinfra.com/en/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_quickstart#quickstart>
-
-### curl
-
-```bash
-curl -X POST https://api.everyinfra.com/api/v1/social \
-  -H "Authorization: Bearer $EVERYINFRA_API_KEY" \
-  -H "Content-Type: application/json" \
-  -d '{"platform":"xiaohongshu","action":"search","params":{"keyword":"露营装备"}}'
-```
-
-All capabilities use the same URL. Change `action` and `params` to call another one. Examples for `note`, `comments`, `profile`, and `user_posts` are in [examples/curl.sh](examples/curl.sh).
-
-### Claude and Cursor (MCP)
-
-The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. EveryInfra runs the server, so you install no local program.
-
-Claude Code:
-
-```bash
-claude mcp add --transport http everyinfra https://api.everyinfra.com/mcp --header "Authorization: Bearer <API Key>"
-```
-
-Cursor and other clients that read `mcp.json` ([examples/mcp.json](examples/mcp.json)):
-
-```json
-{
-  "mcpServers": {
-    "everyinfra": {
-      "url": "https://api.everyinfra.com/mcp",
-      "headers": {
-        "Authorization": "Bearer <API Key>"
-      }
-    }
-  }
-}
-```
-
-Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a URL. Enter <https://api.everyinfra.com/mcp/all>, sign in to EveryInfra when asked, and allow access. You do not need to enter a key. Full steps: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_mcp>
-
-### Price
-
-| `action` | Per 1,000 calls |
-|---|---|
-| `search` | $5.56 |
-| `note` | $5.56 |
-| `comments` | $5.56 |
-| `profile` | $5.56 |
-| `user_posts` | $5.56 |
-
-- Billing is per call, about $0.0056 each. Failed calls, empty results, parameter errors, and authentication failures are not charged.
-- Each page fetched with `--pages` counts as one call.
-- A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_pricing>
-- Prices for the other 12 Xiaohongshu capabilities are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_pricing>
-
-### Fields
-
-These are the fields that the 5 capabilities returned in our test. Each meaning is the first sentence of the field's entry in the API documentation. The link under each table has the full text.
-
-#### `search` (keyword search)
-
-| Field | Meaning |
-|---|---|
-| `id` | The record's unique ID on the platform. |
-| `url` | The record's link on Xiaohongshu. |
-| `title` | Title. null when the platform has no titles (for example text-only posts). |
-| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
-| `like_count` | Like count. |
-| `collect_count` | Save count. |
-| `comment_count` | Comments. null means not disclosed, not 0. |
-| `share_count` | Shares. null means not disclosed, not 0. |
-| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
-| `image_url` | Image link. |
-| `author_name` | Author's display name. |
-| `author_id` | The author's user ID. |
-| `avatar_url` | Avatar image link. |
-| `author_url` | The author's profile link. |
-| `is_video` | Whether the note is a video note. |
-| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
-| `video_url` | Video playback link (MP4), signed and expiring; download promptly if you need to keep it. null for image notes or when not returned. |
-| `duration_sec` | Video length in seconds. null for image notes or when it was not returned this time. |
-| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
-| `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
-| `updated_at` | Time the note was last edited (search, note; ISO 8601, UTC). |
-| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
-| `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
-| `video_width` | Video frame width in pixels (search, video). |
-| `video_height` | Video frame height in pixels (search, video). |
-
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_search>
-
-#### `note` (note details)
-
-| Field | Meaning |
-|---|---|
-| `id` | The record's unique ID on the platform. |
-| `url` | The record's link on Xiaohongshu. |
-| `title` | Title. null when the platform has no titles (for example text-only posts). |
-| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
-| `like_count` | Like count. |
-| `collect_count` | Save count. |
-| `comment_count` | Comments. null means not disclosed, not 0. |
-| `share_count` | Shares. null means not disclosed, not 0. |
-| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
-| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
-| `author_name` | Author's display name. |
-| `author_id` | The author's user ID. |
-| `is_video` | Whether the note is a video note. |
-| `avatar_url` | Avatar image link. |
-| `author_url` | The author's profile link. |
-| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
-| `images` | Image links. |
-| `tags` | Tag list: on note, the note's topic tags; on profile, the personal tags shown on the profile page (such as star sign or region); on reviews, the review tags the store attaches, such as good quality, absent when there are none. |
-| `topics` | The note's topics, each with a name and a topic_id (the topic page ID). |
-| `has_goods` | Whether the note has a product attached (note). |
-| `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
-| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
-| `author_is_verified` | Whether the author is officially verified (note, search). |
-| `language` | Content language code (for example zh, en) as judged by the platform; it can be wrong. |
-
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_note>
-
-#### `comments` (comments)
-
-| Field | Meaning |
-|---|---|
-| `id` | The record's unique ID on the platform. |
-| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
-| `like_count` | Like count. |
-| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
-| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
-| `author_name` | Author's display name. |
-| `author_id` | The author's user ID. |
-| `sub_comment_count` | Number of replies under this comment. |
-| `note_id` | Note ID. |
-| `note_url` | Link to the note the comment belongs to. |
-| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
-| `images` | Image links. |
-| `is_author` | Whether the note's author wrote this comment. null means this item was not returned this time, not false. |
-| `author_avatar_url` | The commenter's avatar link (comments, comments_batch, sub_comments). |
-| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
-| `author_is_ai_agent` | Whether the commenter is an account the platform marks as AI; absent when this item was not returned. |
-| `comment_tags` | Comment tags (comments, comments_batch, sub_comments). |
-| `sub_comments` | The first few replies that come with the comment (comments, comments_batch). |
-| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
-
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_comments>
-
-#### `profile` (profile or object details)
-
-| Field | Meaning |
-|---|---|
-| `user_id` | User's unique ID on the platform. |
-| `nickname` | Display name of the account. |
-| `red_id` | Xiaohongshu ID: the searchable ID the account holder chooses, different from the internal user_id. |
-| `url` | The record's link on Xiaohongshu. |
-| `bio` | Profile bio written by the account; may contain line breaks and emoji. |
-| `follower_count` | Follower count. |
-| `following_count` | Accounts followed. null means not disclosed, not 0. |
-| `like_collect_count` | The profile's likes-and-saves total: likes received plus saves across the account's notes. like_count and collect_count give the two parts. |
-| `post_count` | Total posts. null means not disclosed, not 0. |
-| `gender` | Gender as shown on the profile; may be empty. |
-| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
-| `avatar_url` | Avatar image link. |
-| `is_verified` | Whether the platform verified the account. null means it cannot be determined. |
-| `tags` | Tag list: on note, the note's topic tags; on profile, the personal tags shown on the profile page (such as star sign or region); on reviews, the review tags the store attaches, such as good quality, absent when there are none. |
-| `like_count` | Like count. |
-| `collect_count` | Save count. |
-| `location` | Location description passed through as is; the format varies by platform. |
-| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
-
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_profile>
-
-#### `user_posts` (user content)
-
-| Field | Meaning |
-|---|---|
-| `id` | The record's unique ID on the platform. |
-| `url` | The record's link on Xiaohongshu. |
-| `title` | Title. null when the platform has no titles (for example text-only posts). |
-| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
-| `like_count` | Like count. |
-| `collect_count` | Save count. |
-| `comment_count` | Comments. null means not disclosed, not 0. |
-| `share_count` | Shares. null means not disclosed, not 0. |
-| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
-| `image_url` | Image link. |
-| `author_name` | Author's display name. |
-| `author_id` | The author's user ID. |
-| `avatar_url` | Avatar image link. |
-| `author_url` | The author's profile link. |
-| `is_video` | Whether the note is a video note. |
-| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
-| `video_url` | Video playback link (MP4), signed and expiring; download promptly if you need to keep it. null for image notes or when not returned. |
-| `duration_sec` | Video length in seconds. null for image notes or when it was not returned this time. |
-| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
-| `images` | Image links. |
-| `is_goods_note` | Whether the note is a shoppable note that carries product links (search, user_posts). |
-| `is_pinned` | Whether the note is pinned to the top of the author's profile (user_posts). |
-| `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
-
-All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_user_posts>
-
-### Xiaohongshu open platform vs. this API
-
-Xiaohongshu has an official open platform. In the public docs we checked on 2026-11-20, we found no endpoint that reads public notes, comments, or search results. The open platform covers merchant-authorized products, orders, and electronic waybills. The developer portal offers OAuth 2.0 account login. EveryInfra reads public content with one API key. You do not need to apply to Xiaohongshu for authorization.
-
-Sources (checked 2026-11-20):
-
-- <https://open.xiaohongshu.com/document/developer/file/1>
-- <https://openaccount.xiaohongshu.com/>
-
-### FAQ
-
-**Do I need a Xiaohongshu account or cookie to call the API?**
-
-No. Send the `Authorization: Bearer` header with your API key. The request body holds `platform`, `action`, and the capability parameters. You do not scan a QR code, keep a login session, or open a browser.
-
-**How much does it cost? Are failed calls charged? Is there a free allowance?**
-
-Billing is per call, from $5.56 per 1,000 calls. Failed calls, empty results, parameter errors, and authentication failures are not charged. When `urls` holds several links, each link counts as one call. A new account gets a $1 trial allowance, valid for 24 hours. No credit card is needed. How to claim it: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
-
-**Can I connect the Xiaohongshu API to Claude or Cursor?**
-
-Yes. The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. You install no local program. Setup for Claude, Cursor, ChatGPT, and Claude Code: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>. An agent can then search Xiaohongshu content, read comments, and look up accounts by itself.
-
-**What legal points apply when I use Xiaohongshu data?**
-
-The EveryInfra Terms of Service require you to make sure your use of the data follows applicable law and the terms of the relevant platform. Do not use the data for anything illegal or anything that violates privacy or intellectual property rights. Do not use bulk scraping for harassment, fraud, or other abuse. When you use personal information such as nicknames and avatars, keep only the fields your business needs.
-
-**Which Xiaohongshu data can I get?**
-
-The EveryInfra Xiaohongshu API has 17 capabilities:
-
-- keyword search
-- profile or object details
-- user content
-- note details
-- video details
-- comments
-- bulk comments for several links
-- comment replies
-- user search
-- topic content
-- trending list
-- product search
-- product details
-- reviews
-- follower list
-- note publish location
-- Pugongying content plaza search
-
-Parameters and return fields for each capability are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
-
-### Tested
-
-Before release, we ran the 5 commands in Quick start against the live API with this repo's code.
-
-| Command | Time (Singapore, UTC+8) | Rows | Charged |
-|---|---|---|---|
-| `python main.py search 露营装备 --out notes.csv` | 2026-11-20 11:38 | 20 | $0.005556 |
-| `python main.py note "<note url>" --out note.json` | 2026-11-20 11:39 | 1 | $0.005556 |
-| `python main.py comments "<note url>" --out comments.csv` | 2026-11-20 11:39 | 2 | $0.005556 |
-| `python main.py user <user_id>` | 2026-11-20 11:39 | 1 | $0.005556 |
-| `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
+[中文](#中文) · [English](#english)
 
 ## 中文
 
-本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用小红书账号和 Cookie，也能作为 MCP 工具接进 Claude、Cursor。按调用次数计费，这 5 个能力每千次 $5.56（每次约 $0.0056），失败和空结果不收费。小红书共 17 个能力：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
+本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用平台账号和 Cookie。这 5 个接口每千次 $5.56，失败不收费。全部 21 个接口：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
+
+只想下载图片和视频、导出笔记：[xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader)
 
 ### 快速开始
 
@@ -362,10 +76,40 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 | 主页或对象详情 | `profile` | $5.56 |
 | 用户内容 | `user_posts` | $5.56 |
 
-- 按调用次数计费，每次约 $0.0056；失败、空结果、参数错误和鉴权失败都不收费。
+- 按调用次数计费，每次约 $0.0056。失败、参数错误和鉴权失败不收费，空结果除下面写明的以外也不收费。
+- `note`：笔记已删或不可见时也算一次调用。
+- `comments`：帖子没有评论时也算一次调用。
 - `--pages` 翻的每一页算一次调用。
-- 新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_pricing>
-- 小红书其他 12 个能力的单价见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_pricing>
+
+### 全部接口和价格
+
+这个平台线上共 21 个接口，2026-12-14 的价格。上面示例没用到的，用同一个地址换 `action` 就能调。
+
+| 接口 | `action` | 每千次 |
+|---|---|---|
+| 关键词搜索 | `search` | $5.56 |
+| 主页或对象详情 | `profile` | $5.56 |
+| 用户内容 | `user_posts` | $5.56 |
+| 笔记详情 | `note` | $5.56 |
+| 视频详情 | `video` | $5.56 |
+| 评论 | `comments` | $5.56 |
+| 多链接评论批量采集 | `comments_batch` | $5.56 |
+| 评论回复 | `sub_comments` | $5.56 |
+| 用户搜索 | `search_users` | $5.56 |
+| 话题内容 | `hashtag` | $5.56 |
+| 热榜 | `trending` | $5.56 |
+| 商品搜索 | `product_search` | $5.56 |
+| 商品详情 | `product_detail` | $5.56 |
+| 评价 | `reviews` | $5.56 |
+| 粉丝列表 | `followers_list` | $5.56 |
+| 关注列表 | `following_list` | $5.56 |
+| 搜索联想词 | `search_suggest` | $5.56 |
+| 笔记发布地点 | `note_location` | $5.56 |
+| 话题详情 | `hashtag_detail` | $5.56 |
+| 首页分类频道 | `feed_categories` | $5.56 |
+| 蒲公英内容广场搜索 | `pgy_content_square` | $16.00 |
+
+每个接口的参数和返回字段：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_all>
 
 ### 返回字段
 
@@ -532,7 +276,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 
 **怎么收费？失败了收不收钱？有免费额度吗？**
 
-按调用次数计费，每千次 $5.56 起。失败、空结果、参数错误和鉴权失败都不收费；`urls` 传多个链接时每个算一次。新账号有 $1 试用额度，24 小时内有效，不用信用卡，领取方式见定价页 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>
+按调用次数计费，每千次 $5.56 起。失败、参数错误和鉴权失败不收费，空结果见上面「价格」；`urls` 传多个链接时每个算一次。试用额度要在控制台领取。价格见 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>
 
 **能把小红书接口接进 Claude、Cursor 吗？**
 
@@ -541,10 +285,6 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 **用小红书数据要注意哪些合规问题？**
 
 EveryInfra 服务条款要求你自行确保数据用法符合适用法律和相关平台条款，禁止用于违法、侵犯隐私或知识产权，或批量抓取用于骚扰、欺诈等恶意用途。用到昵称、头像等个人信息时，只留业务用得上的字段。
-
-**可以拿到小红书的哪些数据？**
-
-小红书有 17 个能力：关键词搜索、主页或对象详情、用户内容、笔记详情、视频详情、评论、多链接评论批量采集、评论回复、用户搜索、话题内容、热榜、商品搜索、商品详情、评价、粉丝列表、笔记发布地点、蒲公英内容广场搜索。每个能力的参数和返回字段见平台页 <https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>
 
 ### 实测记录
 
@@ -574,6 +314,309 @@ EveryInfra 服务条款要求你自行确保数据用法符合适用法律和相
   "ip_location": "马来西亚"
 }
 ```
+
+## English
+
+This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key and no platform account or cookie. These 5 capabilities cost $5.56 per 1,000 calls, and failed calls are not charged. All 21 capabilities: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_intro>
+
+To download images and videos or export notes, use [xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader).
+
+### Quick start
+
+```bash
+git clone https://github.com/everyinfra/xiaohongshu-api.git
+cd xiaohongshu-api
+pip install -r requirements.txt
+export EVERYINFRA_API_KEY=<your API key>
+python main.py search 露营装备 --out notes.csv
+python main.py note "<note url>" --out note.json
+python main.py comments "<note url>" --out comments.csv
+python main.py user <user_id>
+python main.py posts <user_id> --pages 2 --out posts.csv
+```
+
+- Take the note link from the `url` field of a `search` result. Pass it unchanged, with its `xsec_token` parameter. Do not remove parameters.
+- Without `--out`, the command prints the first 3 rows as JSON. With `--out`, it saves a .csv or .json file. The CSV has a BOM, so Excel opens it without garbled text.
+- `--pages N` follows `next_page_token` for N pages. Each page counts as one call.
+- The text in `search` results may be a summary of about 60 characters. In `user_posts` results it may be up to about 100 characters. Use `note` for the full text.
+- Register at everyinfra.com, then create the API key in the console. Steps: <https://everyinfra.com/en/docs?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_quickstart#quickstart>
+
+### curl
+
+```bash
+curl -X POST https://api.everyinfra.com/api/v1/social \
+  -H "Authorization: Bearer $EVERYINFRA_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{"platform":"xiaohongshu","action":"search","params":{"keyword":"露营装备"}}'
+```
+
+All capabilities use the same URL. Change `action` and `params` to call another one. Examples for `note`, `comments`, `profile`, and `user_posts` are in [examples/curl.sh](examples/curl.sh).
+
+### Claude and Cursor (MCP)
+
+The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. EveryInfra runs the server, so you install no local program.
+
+Claude Code:
+
+```bash
+claude mcp add --transport http everyinfra https://api.everyinfra.com/mcp --header "Authorization: Bearer <API Key>"
+```
+
+Cursor and other clients that read `mcp.json` ([examples/mcp.json](examples/mcp.json)):
+
+```json
+{
+  "mcpServers": {
+    "everyinfra": {
+      "url": "https://api.everyinfra.com/mcp",
+      "headers": {
+        "Authorization": "Bearer <API Key>"
+      }
+    }
+  }
+}
+```
+
+Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a URL. Enter <https://api.everyinfra.com/mcp/all>, sign in to EveryInfra when asked, and allow access. You do not need to enter a key. Full steps: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_mcp>
+
+### Price
+
+| `action` | Per 1,000 calls |
+|---|---|
+| `search` | $5.56 |
+| `note` | $5.56 |
+| `comments` | $5.56 |
+| `profile` | $5.56 |
+| `user_posts` | $5.56 |
+
+- Billing is per call, about $0.0056 each. Failed calls, parameter errors and authentication failures are not charged, and neither are empty results except the ones listed below.
+- `note` also counts as one call when the note is deleted or private.
+- `comments` also counts as one call when the post has no comments.
+- Each page fetched with `--pages` counts as one call.
+- Prices for the other 12 Xiaohongshu capabilities are on the platform page: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_pricing>
+
+### All endpoints and prices
+
+21 endpoints are live, with prices as of 2026-12-14. To call one that the example does not use, keep the same URL and change `action`.
+
+| Endpoint | `action` | Per 1,000 calls |
+|---|---|---|
+| Search | `search` | $5.56 |
+| Details | `profile` | $5.56 |
+| Posts by user | `user_posts` | $5.56 |
+| Note details | `note` | $5.56 |
+| Video details | `video` | $5.56 |
+| Comments | `comments` | $5.56 |
+| Comments from multiple URLs | `comments_batch` | $5.56 |
+| Comment replies | `sub_comments` | $5.56 |
+| User search | `search_users` | $5.56 |
+| Hashtag | `hashtag` | $5.56 |
+| Trending | `trending` | $5.56 |
+| Product search | `product_search` | $5.56 |
+| Product details | `product_detail` | $5.56 |
+| Reviews | `reviews` | $5.56 |
+| Follower list | `followers_list` | $5.56 |
+| Following list | `following_list` | $5.56 |
+| Search suggestions | `search_suggest` | $5.56 |
+| Note location | `note_location` | $5.56 |
+| Hashtag detail | `hashtag_detail` | $5.56 |
+| Feed categories | `feed_categories` | $5.56 |
+| Pugongying note search | `pgy_content_square` | $16.00 |
+
+Parameters and fields for each endpoint: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_all>
+
+### Fields
+
+These are the fields that the 5 capabilities returned in our test. Each meaning is the first sentence of the field's entry in the API documentation. The link under each table has the full text.
+
+#### `search` (keyword search)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `url` | The record's link on Xiaohongshu. |
+| `title` | Title. null when the platform has no titles (for example text-only posts). |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `comment_count` | Comments. null means not disclosed, not 0. |
+| `share_count` | Shares. null means not disclosed, not 0. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `image_url` | Image link. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `avatar_url` | Avatar image link. |
+| `author_url` | The author's profile link. |
+| `is_video` | Whether the note is a video note. |
+| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
+| `video_url` | Video playback link (MP4), signed and expiring; download promptly if you need to keep it. null for image notes or when not returned. |
+| `duration_sec` | Video length in seconds. null for image notes or when it was not returned this time. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+| `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
+| `updated_at` | Time the note was last edited (search, note; ISO 8601, UTC). |
+| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
+| `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
+| `video_width` | Video frame width in pixels (search, video). |
+| `video_height` | Video frame height in pixels (search, video). |
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/search?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_search>
+
+#### `note` (note details)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `url` | The record's link on Xiaohongshu. |
+| `title` | Title. null when the platform has no titles (for example text-only posts). |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `comment_count` | Comments. null means not disclosed, not 0. |
+| `share_count` | Shares. null means not disclosed, not 0. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `is_video` | Whether the note is a video note. |
+| `avatar_url` | Avatar image link. |
+| `author_url` | The author's profile link. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+| `images` | Image links. |
+| `tags` | Tag list: on note, the note's topic tags; on profile, the personal tags shown on the profile page (such as star sign or region); on reviews, the review tags the store attaches, such as good quality, absent when there are none. |
+| `topics` | The note's topics, each with a name and a topic_id (the topic page ID). |
+| `has_goods` | Whether the note has a product attached (note). |
+| `is_cooperation_note` | Whether the note is a paid brand collaboration (search, note); absent when this could not be determined. |
+| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
+| `author_is_verified` | Whether the author is officially verified (note, search). |
+| `language` | Content language code (for example zh, en) as judged by the platform; it can be wrong. |
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/note?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_note>
+
+#### `comments` (comments)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `sub_comment_count` | Number of replies under this comment. |
+| `note_id` | Note ID. |
+| `note_url` | Link to the note the comment belongs to. |
+| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
+| `images` | Image links. |
+| `is_author` | Whether the note's author wrote this comment. null means this item was not returned this time, not false. |
+| `author_avatar_url` | The commenter's avatar link (comments, comments_batch, sub_comments). |
+| `author_red_id` | The author's Xiaohongshu ID: on comment results (comments, comments_batch, sub_comments) the commenter's, on note the note author's. |
+| `author_is_ai_agent` | Whether the commenter is an account the platform marks as AI; absent when this item was not returned. |
+| `comment_tags` | Comment tags (comments, comments_batch, sub_comments). |
+| `sub_comments` | The first few replies that come with the comment (comments, comments_batch). |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/comments?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_comments>
+
+#### `profile` (profile or object details)
+
+| Field | Meaning |
+|---|---|
+| `user_id` | User's unique ID on the platform. |
+| `nickname` | Display name of the account. |
+| `red_id` | Xiaohongshu ID: the searchable ID the account holder chooses, different from the internal user_id. |
+| `url` | The record's link on Xiaohongshu. |
+| `bio` | Profile bio written by the account; may contain line breaks and emoji. |
+| `follower_count` | Follower count. |
+| `following_count` | Accounts followed. null means not disclosed, not 0. |
+| `like_collect_count` | The profile's likes-and-saves total: likes received plus saves across the account's notes. like_count and collect_count give the two parts. |
+| `post_count` | Total posts. null means not disclosed, not 0. |
+| `gender` | Gender as shown on the profile; may be empty. |
+| `ip_location` | IP location (province or country) that Xiaohongshu displays; not entered by the user. |
+| `avatar_url` | Avatar image link. |
+| `is_verified` | Whether the platform verified the account. null means it cannot be determined. |
+| `tags` | Tag list: on note, the note's topic tags; on profile, the personal tags shown on the profile page (such as star sign or region); on reviews, the review tags the store attaches, such as good quality, absent when there are none. |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `location` | Location description passed through as is; the format varies by platform. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/profile?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_profile>
+
+#### `user_posts` (user content)
+
+| Field | Meaning |
+|---|---|
+| `id` | The record's unique ID on the platform. |
+| `url` | The record's link on Xiaohongshu. |
+| `title` | Title. null when the platform has no titles (for example text-only posts). |
+| `text` | Note body or comment text. note and hashtag return the full body; search and user_posts may return a truncated excerpt (up to about 60 and 100 characters respectively). |
+| `like_count` | Like count. |
+| `collect_count` | Save count. |
+| `comment_count` | Comments. null means not disclosed, not 0. |
+| `share_count` | Shares. null means not disclosed, not 0. |
+| `posted_at` | Publish time in ISO 8601, UTC (for example 2026-08-07T12:34:56+00:00). |
+| `image_url` | Image link. |
+| `author_name` | Author's display name. |
+| `author_id` | The author's user ID. |
+| `avatar_url` | Avatar image link. |
+| `author_url` | The author's profile link. |
+| `is_video` | Whether the note is a video note. |
+| `next_page_token` | Page token (search, comments, sub_comments, user_posts, search_users, hashtag): pass it back unchanged as page_token, with the other parameters the same, to fetch the next page. |
+| `video_url` | Video playback link (MP4), signed and expiring; download promptly if you need to keep it. null for image notes or when not returned. |
+| `duration_sec` | Video length in seconds. null for image notes or when it was not returned this time. |
+| `platform` | Source platform identifier, the same as platform in the request (for example xiaohongshu, tiktok). |
+| `images` | Image links. |
+| `is_goods_note` | Whether the note is a shoppable note that carries product links (search, user_posts). |
+| `is_pinned` | Whether the note is pinned to the top of the author's profile (user_posts). |
+| `duration_seconds` | Duration in seconds. null for content that is not video or audio. |
+
+All parameters and fields: <https://everyinfra.com/en/xiaohongshu-api/user_posts?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_fields_user_posts>
+
+### Xiaohongshu open platform vs. this API
+
+Xiaohongshu has an official open platform. In the public docs we checked on 2026-11-20, we found no endpoint that reads public notes, comments, or search results. The open platform covers merchant-authorized products, orders, and electronic waybills. The developer portal offers OAuth 2.0 account login. EveryInfra reads public content with one API key. You do not need to apply to Xiaohongshu for authorization.
+
+Sources (checked 2026-11-20):
+
+- <https://open.xiaohongshu.com/document/developer/file/1>
+- <https://openaccount.xiaohongshu.com/>
+
+### FAQ
+
+**Do I need a Xiaohongshu account or cookie to call the API?**
+
+No. Send the `Authorization: Bearer` header with your API key. The request body holds `platform`, `action`, and the capability parameters. You do not scan a QR code, keep a login session, or open a browser.
+
+**How much does it cost? Are failed calls charged? Is there a free allowance?**
+
+Billing is per call, from $5.56 per 1,000 calls. Failed calls, parameter errors, and authentication failures are not charged. For empty results, see Price above. When `urls` holds several links, each link counts as one call. Trial credit can be claimed in the console. Prices: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
+
+**Can I connect the Xiaohongshu API to Claude or Cursor?**
+
+Yes. The remote MCP URL is <https://api.everyinfra.com/mcp>. Add the `Authorization: Bearer` header with your API key. You install no local program. Setup for Claude, Cursor, ChatGPT, and Claude Code: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>. An agent can then search Xiaohongshu content, read comments, and look up accounts by itself.
+
+**What legal points apply when I use Xiaohongshu data?**
+
+The EveryInfra Terms of Service require you to make sure your use of the data follows applicable law and the terms of the relevant platform. Do not use the data for anything illegal or anything that violates privacy or intellectual property rights. Do not use bulk scraping for harassment, fraud, or other abuse. When you use personal information such as nicknames and avatars, keep only the fields your business needs.
+
+### Tested
+
+Before release, we ran the 5 commands in Quick start against the live API with this repo's code.
+
+| Command | Time (Singapore, UTC+8) | Rows | Charged |
+|---|---|---|---|
+| `python main.py search 露营装备 --out notes.csv` | 2026-11-20 11:38 | 20 | $0.005556 |
+| `python main.py note "<note url>" --out note.json` | 2026-11-20 11:39 | 1 | $0.005556 |
+| `python main.py comments "<note url>" --out comments.csv` | 2026-11-20 11:39 | 2 | $0.005556 |
+| `python main.py user <user_id>` | 2026-11-20 11:39 | 1 | $0.005556 |
+| `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
+
+## Updates
+
+One data API test like the ones above, every day on Telegram: [t.me/everyinfra](https://t.me/everyinfra)
+
+每天一条数据接口实测，发在 Telegram 频道：[t.me/everyinfra](https://t.me/everyinfra)
 
 <!-- company-info -->
 ## Company
