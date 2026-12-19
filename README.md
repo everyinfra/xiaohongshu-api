@@ -6,7 +6,8 @@
 
 本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用平台账号和 Cookie。这 5 个接口每千次 $5.56，失败不收费。全部 21 个接口：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
 
-只想下载图片和视频、导出笔记：[xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader)
+只想下载图片和视频、导出笔记：[xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader)  
+**进阶 21 接口实战配方（`comments_batch` 批量评论 + 蒲公英 `pgy_content_square` + 选品 + n8n/LangChain/LlamaIndex/CrewAI + 8 篇生产指南）**：见 [COOKBOOK.md](./COOKBOOK.md) · [视频演示](https://www.youtube.com/watch?v=k8MffCphXJY) · [官网小红书 API 专题](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-wf-b1)
 
 ### 快速开始
 
@@ -621,7 +622,7 @@ One data API test like the ones above, every day on Telegram: [t.me/everyinfra](
 <!-- company-info -->
 ## Company
 
-EveryInfra LLC · 30 N Gould St, Ste N, Sheridan, WY 82801, USA · +1 (307) 418-3419 · [everyinfra.com](https://everyinfra.com)
+EveryInfra LLC · 30 N Gould St, Ste N, Sheridan, WY 82801, USA · +1 (307) 418-3419 · [everyinfra.com/en/xiaohongshu-api](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-wf-b1)
 <!-- /company-info -->
 
 ## License
