@@ -4,7 +4,7 @@
 
 ## 中文
 
-本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用平台账号和 Cookie。这 5 个接口每千次 $5.56，失败不收费。全部 21 个接口：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
+本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用平台账号和 Cookie。这 5 个接口每千次 $5.56，按调用次数美元计费，支持单 Key 消费上限与速率限制。全部 21 个接口：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
 
 只想下载图片和视频、导出笔记：[xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader)  
 **进阶 21 接口实战配方（`comments_batch` 批量评论 + 蒲公英 `pgy_content_square` + 选品 + n8n/LangChain/LlamaIndex/CrewAI + 8 篇生产指南）**：见 [COOKBOOK.md](./COOKBOOK.md) · [视频演示](https://www.youtube.com/watch?v=k8MffCphXJY) · [官网小红书 API 专题](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-wf-b1)
@@ -77,7 +77,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 | 主页或对象详情 | `profile` | $5.56 |
 | 用户内容 | `user_posts` | $5.56 |
 
-- 按调用次数计费，每次约 $0.0056。失败、参数错误和鉴权失败不收费，空结果除下面写明的以外也不收费。
+- 按调用次数计费，每次约 $0.0056，无月费，可在控制台设置单 Key 消费上限与 RPM 速率限制。
 - `note`：笔记已删或不可见时也算一次调用。
 - `comments`：帖子没有评论时也算一次调用。
 - `--pages` 翻的每一页算一次调用。
@@ -277,7 +277,7 @@ Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：�
 
 **怎么收费？失败了收不收钱？有免费额度吗？**
 
-按调用次数计费，每千次 $5.56 起。失败、参数错误和鉴权失败不收费，空结果见上面「价格」；`urls` 传多个链接时每个算一次。试用额度要在控制台领取。价格见 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>
+按调用次数计费，每千次 $5.56 起，无月费，支持单 Key 消费上限与速率限制，详见上面「价格」；`urls` 传多个链接时每个算一次。试用额度要在控制台领取。价格见 <https://everyinfra.com/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_faq>
 
 **能把小红书接口接进 Claude、Cursor 吗？**
 
@@ -318,7 +318,7 @@ EveryInfra 服务条款要求你自行确保数据用法符合适用法律和相
 
 ## English
 
-This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key and no platform account or cookie. These 5 capabilities cost $5.56 per 1,000 calls, and failed calls are not charged. All 21 capabilities: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_intro>
+This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key and no platform account or cookie. These 5 capabilities cost $5.56 per 1,000 calls, billed pay-as-you-go in USD with per-key spend caps and RPM limits. All 21 capabilities: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_intro>
 
 To download images and videos or export notes, use [xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader).
 
@@ -612,6 +612,17 @@ Before release, we ran the 5 commands in Quick start against the live API with t
 | `python main.py comments "<note url>" --out comments.csv` | 2026-11-20 11:39 | 2 | $0.005556 |
 | `python main.py user <user_id>` | 2026-11-20 11:39 | 1 | $0.005556 |
 | `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
+
+<!-- ecosystem-shelf -->
+## Official EveryInfra Ecosystem (138 Platforms · 1,142 Structured APIs)
+
+- **Cloud CLI** (no local Chrome/cookies): [`everyinfra/everyinfra-cli`](https://github.com/everyinfra/everyinfra-cli) (`npx @everyinfra/cli` · `uvx --from everyinfra-cli everyinfra`)
+- **Dify Marketplace Official Plugin**: [EveryInfra on Dify Marketplace](https://marketplace.dify.ai/plugins/everyinfra/everyinfra)
+- **n8n Verified Community Node**: [`n8n-nodes-everyinfra@0.2.3`](https://github.com/everyinfra/n8n-nodes-everyinfra)
+- **Official Chrome Extension**: [EveryInfra on Chrome Web Store](https://chromewebstore.google.com/detail/gnmkblkcbedikacekhcbjklafgdifknk)
+- **MCP Server & SDKs** (Node · Python · Go · Ruby · LangChain · CrewAI · LlamaIndex · Haystack · PydanticAI · OpenAI Agents · Vercel AI): [`everyinfra/everyinfra-agent-plugins`](https://github.com/everyinfra/everyinfra-agent-plugins)
+- **Full API Docs & Console**: [everyinfra.com/en/docs](https://everyinfra.com/en/docs?ref=d1-repo-xhs-b1)
+<!-- /ecosystem-shelf -->
 
 ## Updates
 
