@@ -614,7 +614,7 @@ Before release, we ran the 5 commands in Quick start against the live API with t
 | `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
 
 <!-- ecosystem-shelf -->
-## Official EveryInfra Ecosystem (138 Platforms · 1,142 Structured APIs)
+## Official EveryInfra Ecosystem (156 Platforms · 1,595 Structured APIs)
 
 - **Cloud CLI** (no local Chrome/cookies): [`everyinfra/everyinfra-cli`](https://github.com/everyinfra/everyinfra-cli) (`npx @everyinfra/cli` · `uvx --from everyinfra-cli everyinfra`)
 - **Dify Marketplace Official Plugin**: [EveryInfra on Dify Marketplace](https://marketplace.dify.ai/plugins/everyinfra/everyinfra)
