@@ -1,6 +1,6 @@
 # 小红书 API（Xiaohongshu / RedNote API）
 
-[中文](#中文) · [English](#english)
+[中文](#中文) · [English](#english) · [![GitMCP](https://img.shields.io/badge/GitMCP-Docs-111827?style=flat-square)](https://gitmcp.io/everyinfra/xiaohongshu-api) [![DeepWiki](https://img.shields.io/badge/DeepWiki-Wiki-0F172A?style=flat-square)](https://deepwiki.com/everyinfra/xiaohongshu-api)
 
 ## 中文
 
@@ -390,7 +390,7 @@ Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a U
 | `profile` | $5.56 |
 | `user_posts` | $5.56 |
 
-- Billing is per call, about $0.0056 each. Failed calls, parameter errors and authentication failures are not charged, and neither are empty results except the ones listed below.
+- Billing is transparent pay-as-you-go USD (about $0.0056/call, $5.56 per 1,000 calls) with per-key USD spend caps and RPM rate limits.
 - `note` also counts as one call when the note is deleted or private.
 - `comments` also counts as one call when the post has no comments.
 - Each page fetched with `--pages` counts as one call.
@@ -591,7 +591,7 @@ No. Send the `Authorization: Bearer` header with your API key. The request body 
 
 **How much does it cost? Are failed calls charged? Is there a free allowance?**
 
-Billing is per call, from $5.56 per 1,000 calls. Failed calls, parameter errors, and authentication failures are not charged. For empty results, see Price above. When `urls` holds several links, each link counts as one call. Trial credit can be claimed in the console. Prices: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
+Billing is transparent pay-as-you-go USD from $5.56 per 1,000 calls with per-key USD spend caps and RPM limits. When `urls` holds several links, each link counts as one call. Trial credit can be claimed in the console. Prices: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
 
 **Can I connect the Xiaohongshu API to Claude or Cursor?**
 
