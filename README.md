@@ -4,10 +4,13 @@
 
 ## 中文
 
+> **⚡ 30 秒拿 Key 开跑（23 项小红书同步接口 · `$5.56/1K` 起 · 同步调用失败不收费 · 同一把 Key 通用 176 平台 / 1,820 项 API + 17 种 AI 搜索）**  
+> [🔑 免费注册领 API Key (控制台)](https://everyinfra.com/app?ref=d1-xhs-app-1227) · [⚡ 免注册秒买 Key ($10起)](https://everyinfra.com/prepaid?ref=d1-xhs-prepaid-1227) · [📖 23 项接口与参数](https://everyinfra.com/xiaohongshu-api?ref=d1-xhs-api-1227) · [💲 透明美元价目](https://everyinfra.com/pricing?ref=d1-xhs-price-1227) · [🤖 远程 MCP 接入](https://everyinfra.com/mcp-server?ref=d1-xhs-mcp-1227)
+
 本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用平台账号和 Cookie。这 5 个接口每千次 $5.56，按调用次数美元计费，支持单 Key 消费上限与速率限制。全部 21 个接口：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
 
 只想下载图片和视频、导出笔记：[xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader)  
-**进阶 21 接口实战配方（`comments_batch` 批量评论 + 蒲公英 `pgy_content_square` + 选品 + n8n/LangChain/LlamaIndex/CrewAI + 8 篇生产指南）**：见 [COOKBOOK.md](./COOKBOOK.md) · [视频演示](https://www.youtube.com/watch?v=k8MffCphXJY) · [官网小红书 API 专题](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-wf-b1)
+**进阶 23 接口实战配方（`comments_batch` 批量评论 + 蒲公英 `pgy_content_square` + 选品 + n8n/LangChain/LlamaIndex/CrewAI + 8 篇生产指南）**：见 [COOKBOOK.md](./COOKBOOK.md) · [视频演示](https://www.youtube.com/watch?v=k8MffCphXJY) · [官网小红书 API 专题](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-api-1227)
 
 ### 快速开始
 
@@ -318,6 +321,9 @@ EveryInfra 服务条款要求你自行确保数据用法符合适用法律和相
 
 ## English
 
+> **⚡ Start in 30 Seconds (23 Sync Xiaohongshu APIs · from `$5.56/1K` USD · Failed synchronous calls are not charged · Same key unlocks 176 platforms / 1,820 APIs + 17 AI search tools)**  
+> [🔑 Get API Key (Console)](https://everyinfra.com/app?ref=d1-xhs-app-1227) · [⚡ Instant Prepaid Key ($10+)](https://everyinfra.com/en/prepaid?ref=d1-xhs-prepaid-1227) · [📖 23 XHS APIs](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-api-1227) · [💲 Pricing (USD)](https://everyinfra.com/en/pricing?ref=d1-xhs-price-1227) · [🤖 Remote MCP Server](https://everyinfra.com/en/mcp-server?ref=d1-xhs-mcp-1227)
+
 This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key and no platform account or cookie. These 5 capabilities cost $5.56 per 1,000 calls, billed pay-as-you-go in USD with per-key spend caps and RPM limits. All 21 capabilities: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_intro>
 
 To download images and videos or export notes, use [xiaohongshu-downloader](https://github.com/everyinfra/xiaohongshu-downloader).
@@ -614,11 +620,11 @@ Before release, we ran the 5 commands in Quick start against the live API with t
 | `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
 
 <!-- ecosystem-shelf -->
-## Official EveryInfra Ecosystem (156 Platforms · 1,595 Structured APIs)
+## Official EveryInfra Ecosystem (176 Platforms · 1,820 Capabilities (Data APIs 156/1,751 + SEO / GEO 20/69) + 17 AI Search)
 
 - **Cloud CLI** (no local Chrome/cookies): [`everyinfra/everyinfra-cli`](https://github.com/everyinfra/everyinfra-cli) (`npx @everyinfra/cli` · `uvx --from everyinfra-cli everyinfra`)
 - **Dify Marketplace Official Plugin**: [EveryInfra on Dify Marketplace](https://marketplace.dify.ai/plugins/everyinfra/everyinfra)
-- **n8n Verified Community Node**: [`n8n-nodes-everyinfra@0.2.3`](https://github.com/everyinfra/n8n-nodes-everyinfra)
+- **n8n Verified Community Node**: [`n8n-nodes-everyinfra@0.2.6`](https://github.com/everyinfra/n8n-nodes-everyinfra)
 - **Official Chrome Extension**: [EveryInfra on Chrome Web Store](https://chromewebstore.google.com/detail/gnmkblkcbedikacekhcbjklafgdifknk)
 - **MCP Server & SDKs** (Node · Python · Go · Ruby · LangChain · CrewAI · LlamaIndex · Haystack · PydanticAI · OpenAI Agents · Vercel AI): [`everyinfra/everyinfra-agent-plugins`](https://github.com/everyinfra/everyinfra-agent-plugins)
 - **Full API Docs & Console**: [everyinfra.com/en/docs](https://everyinfra.com/en/docs?ref=d1-repo-xhs-b1)
@@ -633,7 +639,7 @@ One data API test like the ones above, every day on Telegram: [t.me/everyinfra](
 <!-- company-info -->
 ## Company
 
-EveryInfra LLC · 30 N Gould St, Ste N, Sheridan, WY 82801, USA · +1 (307) 418-3419 · [everyinfra.com/en/xiaohongshu-api](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-wf-b1)
+EveryInfra LLC · 30 N Gould St, Ste N, Sheridan, WY 82801, USA · +1 (307) 418-3419 · [everyinfra.com/en/xiaohongshu-api](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-api-1227)
 <!-- /company-info -->
 
 ## License

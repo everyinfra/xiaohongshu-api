@@ -1,7 +1,7 @@
-# 小红书 21 接口实战 Cookbook（Xiaohongshu / RedNote 21-API Cookbook）
+# 小红书 23 接口实战 Cookbook（Xiaohongshu / RedNote 23-API Cookbook）
 
-> **21 个同步（sync）接口，免账号、免 Cookie、免本地浏览器**：20 项标准接口 **$5.56 / 1K**，蒲公英内容广场（`pgy_content_square`）**$16.00 / 1K**，失败与空结果 **$0**。  
-> 完整接口列表与实时价格：[everyinfra.com/en/xiaohongshu-api](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-wf-b1) · 视频 60 秒速览：[YouTube Demo](https://www.youtube.com/watch?v=k8MffCphXJY)
+> **23 个同步（sync）接口，免账号、免 Cookie、免本地浏览器**：21 项标准接口 **$5.56 / 1K**，蒲公英内容广场（`pgy_content_square`）**$16.00 / 1K**，视频字幕（`transcript`）**$16.67 / 1K**，**同步调用失败不收费**（同一把 Key 通用 176 平台 / 1,820 项能力 + 17 种 AI 搜索）。  
+> **[🔑 免费注册领 API Key (控制台)](https://everyinfra.com/app?ref=d1-xhs-app-1227)** · **[⚡ 免注册秒买 Key ($10起)](https://everyinfra.com/prepaid?ref=d1-xhs-prepaid-1227)** · **[📖 23 项接口文档](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-api-1227)** · **[💲 透明价目](https://everyinfra.com/en/pricing?ref=d1-xhs-price-1227)** · **[🤖 远程 MCP](https://everyinfra.com/en/mcp-server?ref=d1-xhs-mcp-1227)** · [YouTube 60 秒速览](https://www.youtube.com/watch?v=k8MffCphXJY)
 
 ---
 
@@ -10,7 +10,7 @@
 安装最新官方 SDK（零第三方依赖，内置 `Idempotency-Key` 与指数退避）：
 
 ```bash
-pip install everyinfra        # v0.4.0 官方 Python SDK & CLI
+pip install everyinfra        # v0.4.2 官方 Python SDK & CLI
 export EVERYINFRA_API_KEY="ei_..."
 ```
 
@@ -46,14 +46,14 @@ hot = ei.data("xiaohongshu", "trending")
 
 ## 2. 官方深度生产指南（BL-330 – BL-337 全系列）
 
-- [小红书搜索 API：多维排序、游标翻页与增量管道](https://everyinfra.com/en/blog/xiaohongshu-search-api-filters-sort-pagination?ref=d1-xhs-wf-b1)
-- [小红书评论批量导出 API：多链接与楼中楼实战](https://everyinfra.com/en/blog/xiaohongshu-comments-batch-export-api-guide?ref=d1-xhs-wf-b1)
-- [小红书蒲公英达人 API：内容广场筛选与投放评估](https://everyinfra.com/en/blog/xiaohongshu-pugongying-influencer-creator-api?ref=d1-xhs-wf-b1)
-- [小红书品牌舆情 API：话题危机监测与去重成本模型](https://everyinfra.com/en/blog/xiaohongshu-brand-sentiment-hashtag-monitoring-api?ref=d1-xhs-wf-b1)
-- [小红书竞品账号追踪 API：真实游标翻页与改版监控](https://everyinfra.com/en/blog/xiaohongshu-competitor-tracking-user-posts-api?ref=d1-xhs-wf-b1)
-- [小红书电商选品 API：商品销量、SKU 评价与退费基准](https://everyinfra.com/en/blog/xiaohongshu-ecommerce-product-search-reviews-api?ref=d1-xhs-wf-b1)
-- [Qovia 小红书 API 替代：翻页与账单对比](https://everyinfra.com/en/blog/qovia-xiaohongshu-api-alternative?ref=d1-xhs-wf-b1)
-- [小红书数据 API 对比：10 家实测与月账](https://everyinfra.com/en/blog/xiaohongshu-api-providers-comparison?ref=d1-xhs-wf-b1)
+- [小红书搜索 API：多维排序、游标翻页与增量管道](https://everyinfra.com/en/blog/xiaohongshu-search-api-filters-sort-pagination?ref=d1-xhs-api-1227)
+- [小红书评论批量导出 API：多链接与楼中楼实战](https://everyinfra.com/en/blog/xiaohongshu-comments-batch-export-api-guide?ref=d1-xhs-api-1227)
+- [小红书蒲公英达人 API：内容广场筛选与投放评估](https://everyinfra.com/en/blog/xiaohongshu-pugongying-influencer-creator-api?ref=d1-xhs-api-1227)
+- [小红书品牌舆情 API：话题危机监测与去重成本模型](https://everyinfra.com/en/blog/xiaohongshu-brand-sentiment-hashtag-monitoring-api?ref=d1-xhs-api-1227)
+- [小红书竞品账号追踪 API：真实游标翻页与改版监控](https://everyinfra.com/en/blog/xiaohongshu-competitor-tracking-user-posts-api?ref=d1-xhs-api-1227)
+- [小红书电商选品 API：商品销量、SKU 评价与退费基准](https://everyinfra.com/en/blog/xiaohongshu-ecommerce-product-search-reviews-api?ref=d1-xhs-api-1227)
+- [Qovia 小红书 API 替代：翻页与账单对比](https://everyinfra.com/en/blog/qovia-xiaohongshu-api-alternative?ref=d1-xhs-api-1227)
+- [小红书数据 API 对比：10 家实测与月账](https://everyinfra.com/en/blog/xiaohongshu-api-providers-comparison?ref=d1-xhs-api-1227)
 
 ---
 
@@ -61,10 +61,10 @@ hot = ei.data("xiaohongshu", "trending")
 
 | 生态 | 官方包 / 入口 | 小红书支持 |
 |---|---|---|
-| **n8n 工作流** | [`n8n-nodes-everyinfra@0.2.1`](https://www.npmjs.com/package/n8n-nodes-everyinfra) | 内置 5 个小红书零 JSON 预设 + 2 套商业工作流模板（`comments_batch` / `pgy_content_square`） |
+| **n8n 工作流** | [`n8n-nodes-everyinfra@0.2.6`](https://www.npmjs.com/package/n8n-nodes-everyinfra) | 内置 5 个小红书零 JSON 预设 + 2 套商业工作流模板（`comments_batch` / `pgy_content_square`） |
 | **LangChain / LangGraph** | [`langchain-everyinfra@0.1.1`](https://pypi.org/project/langchain-everyinfra/) | 专属 `EveryInfraXiaohongshuTool`（6 场景一键调用） |
 | **LlamaIndex** | [`llama-index-tools-everyinfra`](https://pypi.org/project/llama-index-tools-everyinfra/) | `EveryInfraToolSpec.xiaohongshu_workflow()` |
 | **CrewAI** | [`crewai-everyinfra`](https://pypi.org/project/crewai-everyinfra/) | `EveryInfraXiaohongshuTool` + `get_everyinfra_tools()` |
 | **Claude Code / Cursor / Codex MCP** | [`everyinfra/everyinfra-agent-plugins`](https://github.com/everyinfra/everyinfra-agent-plugins) | Remote MCP `https://api.everyinfra.com/mcp`（免本地安装） |
 
-获取 API Key：[everyinfra.com/app](https://everyinfra.com/app?ref=d1-xhs-wf-b1) · 完整文档：[everyinfra.com/en/docs](https://everyinfra.com/en/docs?ref=d1-xhs-wf-b1)
+获取 API Key：[everyinfra.com/app](https://everyinfra.com/app?ref=d1-xhs-app-1227) · 完整文档：[everyinfra.com/en/docs](https://everyinfra.com/en/docs?ref=d1-xhs-api-1227)
