@@ -44,7 +44,7 @@ hot = ei.data("xiaohongshu", "trending")
 
 ---
 
-## 2. 官方深度生产指南（BL-330 – BL-337 全系列）
+## 2. 官方深度生产指南（全系列）
 
 - [小红书搜索 API：多维排序、游标翻页与增量管道](https://everyinfra.com/en/blog/xiaohongshu-search-api-filters-sort-pagination?ref=d1-xhs-api-1227)
 - [小红书评论批量导出 API：多链接与楼中楼实战](https://everyinfra.com/en/blog/xiaohongshu-comments-batch-export-api-guide?ref=d1-xhs-api-1227)
