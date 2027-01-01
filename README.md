@@ -4,7 +4,7 @@
 
 ## 中文
 
-> **⚡ 30 秒拿 Key 开跑（23 项小红书同步接口 · `$5.56/1K` 起 · 同步调用失败不收费 · 同一把 Key 通用 176 平台 / 1,820 项 API + 17 种 AI 搜索）**  
+> **⚡ 30 秒拿 Key 开跑（23 项小红书同步接口 · `$5.56/1K` 起 · 同步调用失败不收费 · 同一把 Key 通用 184 平台 / 1,914 项 API + 17 种 AI 搜索）**  
 > [🔑 免费注册领 API Key (控制台)](https://everyinfra.com/app?ref=d1-xhs-app-1227) · [⚡ 免注册秒买 Key ($10起)](https://everyinfra.com/prepaid?ref=d1-xhs-prepaid-1227) · [📖 23 项接口与参数](https://everyinfra.com/xiaohongshu-api?ref=d1-xhs-api-1227) · [💲 透明美元价目](https://everyinfra.com/pricing?ref=d1-xhs-price-1227) · [🤖 远程 MCP 接入](https://everyinfra.com/mcp-server?ref=d1-xhs-mcp-1227)
 
 本仓库用 Python 或 curl 读小红书公开数据：按关键词搜笔记，读笔记详情和评论，查博主主页和他发布的笔记。只需一把 EveryInfra API Key，不用平台账号和 Cookie。这 5 个接口每千次 $5.56，按调用次数美元计费，支持单 Key 消费上限与速率限制。全部 21 个接口：<https://everyinfra.com/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_intro>
@@ -68,7 +68,7 @@ Cursor 等读 `mcp.json` 的客户端（[examples/mcp.json](examples/mcp.json)�
 }
 ```
 
-Claude 网页版和桌面版的自定义连接器、ChatGPT 只能填网址：填 <https://api.everyinfra.com/mcp/all>，连接时登录 EveryInfra 并允许，不用填 Key。完整步骤见 <https://everyinfra.com/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=zh_mcp>
+免安装只读远程 HTTPS MCP 端点为 `POST https://api.everyinfra.com/mcp`（中国大陆直连 `https://api-cn.everyinfra.com/mcp`，`10` 个固定元工具中 `9/10` 标注 `readOnlyHint: true`、`10/10` 标注 `destructiveHint: false`），并支持单次 `max_cost_usd`（`HTTP 422 max_cost_exceeded`）、单 Key `spend_limit_usd`（`HTTP 403`）与 24 小时 `Idempotency-Key` 去重（`HTTP 409`）。完整步骤见 <https://everyinfra.com/mcp-server?ref=d1-xhs-sec-0102>
 
 ### 价格
 
@@ -321,7 +321,7 @@ EveryInfra 服务条款要求你自行确保数据用法符合适用法律和相
 
 ## English
 
-> **⚡ Start in 30 Seconds (23 Sync Xiaohongshu APIs · from `$5.56/1K` USD · Failed synchronous calls are not charged · Same key unlocks 176 platforms / 1,820 APIs + 17 AI search tools)**  
+> **⚡ Start in 30 Seconds (23 Sync Xiaohongshu APIs · from `$5.56/1K` USD · Failed synchronous calls are not charged · Same key unlocks 184 platforms / 1,914 APIs + 17 AI search tools)**  
 > [🔑 Get API Key (Console)](https://everyinfra.com/app?ref=d1-xhs-app-1227) · [⚡ Instant Prepaid Key ($10+)](https://everyinfra.com/en/prepaid?ref=d1-xhs-prepaid-1227) · [📖 23 XHS APIs](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-api-1227) · [💲 Pricing (USD)](https://everyinfra.com/en/pricing?ref=d1-xhs-price-1227) · [🤖 Remote MCP Server](https://everyinfra.com/en/mcp-server?ref=d1-xhs-mcp-1227)
 
 This repo reads public Xiaohongshu (RedNote) data with Python or curl. You can search notes by keyword, read note details and comments, and look up a creator's profile and posts. You need one EveryInfra API key and no platform account or cookie. These 5 capabilities cost $5.56 per 1,000 calls, billed pay-as-you-go in USD with per-key spend caps and RPM limits. All 21 capabilities: <https://everyinfra.com/en/xiaohongshu-api?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_intro>
@@ -384,7 +384,7 @@ Cursor and other clients that read `mcp.json` ([examples/mcp.json](examples/mcp.
 }
 ```
 
-Custom connectors in Claude on the web and desktop, and ChatGPT, accept only a URL. Enter <https://api.everyinfra.com/mcp/all>, sign in to EveryInfra when asked, and allow access. You do not need to enter a key. Full steps: <https://everyinfra.com/en/mcp-server/xiaohongshu?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_mcp>
+Connect the zero-install read-only remote HTTPS MCP server at `POST https://api.everyinfra.com/mcp` (`10` fixed meta-tools: `9/10 readOnlyHint: true`, `10/10 destructiveHint: false`), backed by per-request `max_cost_usd` (`HTTP 422 max_cost_exceeded`), per-key `spend_limit_usd` (`HTTP 403` via `POST /api/v1/customer-keys`), and 24-hour `Idempotency-Key` deduplication (`HTTP 409`). Full steps: <https://everyinfra.com/en/mcp-server?ref=d1-xhs-sec-0102>
 
 ### Price
 
@@ -620,11 +620,11 @@ Before release, we ran the 5 commands in Quick start against the live API with t
 | `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
 
 <!-- ecosystem-shelf -->
-## Official EveryInfra Ecosystem (176 Platforms · 1,820 Capabilities (Data APIs 156/1,751 + SEO / GEO 20/69) + 17 AI Search)
+## Official EveryInfra Ecosystem (184 Platforms · 1,914 Capabilities (Data APIs 164/1,842 + SEO / GEO 20/72) + 17 AI Search)
 
 - **Cloud CLI** (no local Chrome/cookies): [`everyinfra/everyinfra-cli`](https://github.com/everyinfra/everyinfra-cli) (`npx @everyinfra/cli` · `uvx --from everyinfra-cli everyinfra`)
 - **Dify Marketplace Official Plugin**: [EveryInfra on Dify Marketplace](https://marketplace.dify.ai/plugins/everyinfra/everyinfra)
-- **n8n Verified Community Node**: [`n8n-nodes-everyinfra@0.2.6`](https://github.com/everyinfra/n8n-nodes-everyinfra)
+- **n8n Verified Community Node**: [`n8n-nodes-everyinfra@0.2.12`](https://github.com/everyinfra/n8n-nodes-everyinfra)
 - **Official Chrome Extension**: [EveryInfra on Chrome Web Store](https://chromewebstore.google.com/detail/gnmkblkcbedikacekhcbjklafgdifknk)
 - **MCP Server & SDKs** (Node · Python · Go · Ruby · LangChain · CrewAI · LlamaIndex · Haystack · PydanticAI · OpenAI Agents · Vercel AI): [`everyinfra/everyinfra-agent-plugins`](https://github.com/everyinfra/everyinfra-agent-plugins)
 - **Full API Docs & Console**: [everyinfra.com/en/docs](https://everyinfra.com/en/docs?ref=d1-repo-xhs-b1)

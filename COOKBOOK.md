@@ -1,6 +1,6 @@
 # 小红书 23 接口实战 Cookbook（Xiaohongshu / RedNote 23-API Cookbook）
 
-> **23 个同步（sync）接口，免账号、免 Cookie、免本地浏览器**：21 项标准接口 **$5.56 / 1K**，蒲公英内容广场（`pgy_content_square`）**$16.00 / 1K**，视频字幕（`transcript`）**$16.67 / 1K**，**同步调用失败不收费**（同一把 Key 通用 176 平台 / 1,820 项能力 + 17 种 AI 搜索）。  
+> **23 个同步（sync）接口，免账号、免 Cookie、免本地浏览器**：21 项标准接口 **$5.56 / 1K**，蒲公英内容广场（`pgy_content_square`）**$16.00 / 1K**，视频字幕（`transcript`）**$16.67 / 1K**，**同步调用失败不收费**（同一把 Key 通用 184 平台 / 1,914 项能力 + 17 种 AI 搜索）。  
 > **[🔑 免费注册领 API Key (控制台)](https://everyinfra.com/app?ref=d1-xhs-app-1227)** · **[⚡ 免注册秒买 Key ($10起)](https://everyinfra.com/prepaid?ref=d1-xhs-prepaid-1227)** · **[📖 23 项接口文档](https://everyinfra.com/en/xiaohongshu-api?ref=d1-xhs-api-1227)** · **[💲 透明价目](https://everyinfra.com/en/pricing?ref=d1-xhs-price-1227)** · **[🤖 远程 MCP](https://everyinfra.com/en/mcp-server?ref=d1-xhs-mcp-1227)** · [YouTube 60 秒速览](https://www.youtube.com/watch?v=k8MffCphXJY)
 
 ---
@@ -61,7 +61,7 @@ hot = ei.data("xiaohongshu", "trending")
 
 | 生态 | 官方包 / 入口 | 小红书支持 |
 |---|---|---|
-| **n8n 工作流** | [`n8n-nodes-everyinfra@0.2.6`](https://www.npmjs.com/package/n8n-nodes-everyinfra) | 内置 5 个小红书零 JSON 预设 + 2 套商业工作流模板（`comments_batch` / `pgy_content_square`） |
+| **n8n 工作流** | [`n8n-nodes-everyinfra@0.2.12`](https://www.npmjs.com/package/n8n-nodes-everyinfra) | 内置 5 个小红书零 JSON 预设 + 2 套商业工作流模板（`comments_batch` / `pgy_content_square`） |
 | **LangChain / LangGraph** | [`langchain-everyinfra@0.1.1`](https://pypi.org/project/langchain-everyinfra/) | 专属 `EveryInfraXiaohongshuTool`（6 场景一键调用） |
 | **LlamaIndex** | [`llama-index-tools-everyinfra`](https://pypi.org/project/llama-index-tools-everyinfra/) | `EveryInfraToolSpec.xiaohongshu_workflow()` |
 | **CrewAI** | [`crewai-everyinfra`](https://pypi.org/project/crewai-everyinfra/) | `EveryInfraXiaohongshuTool` + `get_everyinfra_tools()` |
