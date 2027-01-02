@@ -611,13 +611,13 @@ The EveryInfra Terms of Service require you to make sure your use of the data fo
 
 Before release, we ran the 5 commands in Quick start against the live API with this repo's code.
 
-| Command | Time (Singapore, UTC+8) | Rows | Charged |
+| Command | Time (UTC) | Rows | Charged |
 |---|---|---|---|
-| `python main.py search 露营装备 --out notes.csv` | 2026-11-20 11:38 | 20 | $0.005556 |
-| `python main.py note "<note url>" --out note.json` | 2026-11-20 11:39 | 1 | $0.005556 |
-| `python main.py comments "<note url>" --out comments.csv` | 2026-11-20 11:39 | 2 | $0.005556 |
-| `python main.py user <user_id>` | 2026-11-20 11:39 | 1 | $0.005556 |
-| `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 11:39 | 42 | $0.011112 |
+| `python main.py search 露营装备 --out notes.csv` | 2026-11-20 03:38 | 20 | $0.005556 |
+| `python main.py note "<note url>" --out note.json` | 2026-11-20 03:39 | 1 | $0.005556 |
+| `python main.py comments "<note url>" --out comments.csv` | 2026-11-20 03:39 | 2 | $0.005556 |
+| `python main.py user <user_id>` | 2026-11-20 03:39 | 1 | $0.005556 |
+| `python main.py posts <user_id> --pages 2 --out posts.csv` | 2026-11-20 03:39 | 42 | $0.011112 |
 
 <!-- ecosystem-shelf -->
 ## Official EveryInfra Ecosystem (184 Platforms · 1,914 Capabilities (Data APIs 164/1,842 + SEO / GEO 20/72) + 17 AI Search)
