@@ -597,7 +597,7 @@ No. Send the `Authorization: Bearer` header with your API key. The request body 
 
 **How much does it cost? Are failed calls charged? Is there a free allowance?**
 
-Billing is transparent pay-as-you-go USD from $5.56 per 1,000 calls with per-key USD spend caps and RPM limits. When `urls` holds several links, each link counts as one call. Trial credit can be claimed in the console. Prices: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
+Billing is transparent pay-as-you-go USD from $5.56 per 1,000 calls with per-key USD spend caps and RPM limits. When `urls` holds several links, each link counts as one call. Failed synchronous calls are not charged. Prices: <https://everyinfra.com/en/pricing?utm_source=github&utm_medium=example_repo&utm_campaign=xiaohongshu-api&utm_content=en_faq>
 
 **Can I connect the Xiaohongshu API to Claude or Cursor?**
 
